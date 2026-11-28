@@ -1,5 +1,5 @@
 {
-  "ffmpeg": "2026-11-27T14:15:52Z",
+  "ffmpeg": "2026-11-28T14:55:32Z",
   "ffmpeg_macos_arm": "91",
   "yt-dlp": "2026.11.23",
   "mp4decrypt": "1-6-0-641",
@@ -14,6 +14,6 @@
   "votify": "1.9.9",
   "gytmdl": "2.1.6",
   "gamdl": "4.1.2",
-  "ofscraper": "3.18.1",
+  "ofscraper": "3.18.2",
   "mkvtoolnix": "104.0"
 }
