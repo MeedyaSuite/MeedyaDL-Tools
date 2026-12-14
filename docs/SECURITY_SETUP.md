@@ -9,9 +9,9 @@ Last updated: 2026-12-14
 
 | Feature | File | What it does | Covers |
 | ------- | ---- | ------------ | ------ |
-| Dependabot version updates | `.github/dependabot.yml` | Weekly, grouped PRs bumping the GitHub Actions the workflows use; 7-day cooldown; minor/patch only | `alpha`, `beta`, `release-candidate`, `main` (one entry each) |
+| Dependabot version updates | `.github/dependabot.yml` | Weekly, ONE grouped PR per branch (standing rule 13) bumping the GitHub Actions the workflows use; 7-day cooldown; minor/patch only | `alpha`, `beta`, `release-candidate`, `main` (one entry each) |
 | Dependabot auto-merge | `.github/workflows/dependabot-auto-merge.yml` | Squash-merges a Dependabot PR once every check on it is green | PRs into the four branches |
-| Security-fix forward-port | `.github/workflows/forward-port-security.yml` | Copies a Dependabot security fix merged to `main` onto `alpha`, `beta` and `release-candidate` (Dependabot security PRs can only target `main`) | the three non-default branches |
+| Security-fix forward-port | `.github/workflows/forward-port-security.yml` | Copies a Dependabot security fix merged to `main` onto `alpha`, `beta` and `release-candidate` (Dependabot security PRs can only target `main`), adding each fix to one rolling PR per branch | the three non-default branches |
 | CodeQL code scanning | `.github/workflows/codeql.yml` | Scans the workflow files for injection, over-broad permissions and similar; weekly plus on every push and PR | the four branches |
 | Dependency review | `.github/workflows/dependency-review.yml` | Fails a PR that introduces a known-vulnerable action | PRs into the four branches |
 | Workflow lint | `.github/workflows/lint.yml` (already existed) | actionlint on every workflow change | every branch |

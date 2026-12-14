@@ -43,9 +43,13 @@
 #     freshly published (possibly compromised) release is not merged within
 #     hours. Cooldown does not delay security updates.
 #   * Major bumps are ignored: they need a manual migration (Node runtime
-#     changes etc.). Check for them by hand each quarter.
-#   * Updates are grouped (minor + patch) so each branch gets at most one PR a
-#     week.
+#     changes etc.). Check for them by hand each quarter, and do them together
+#     in one PR per branch.
+#   * ONE PR per target branch (standing rule 13): every update for a branch is
+#     grouped into a single PR (`actions-all`), and `open-pull-requests-limit: 1`
+#     keeps it to one open at a time. Several PRs aimed at the same branch
+#     would race each other (each rebases/conflicts when another merges).
+#     Security updates on `main` are grouped the same way (`actions-security`).
 #
 # Labels: every PR gets `dependencies` plus `update-tools`. The latter is what
 # makes populate.yml run its full test build on the PR (no release is made on
@@ -64,12 +68,13 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      actions-minor-patch:
-        update-types: ["minor", "patch"]
+      # ONE PR per target branch for every update (standing rule 13).
+      actions-all:
+        patterns: ["*"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
     cooldown:
       default-days: 7
     labels:
@@ -85,12 +90,13 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      actions-minor-patch:
-        update-types: ["minor", "patch"]
+      # ONE PR per target branch for every update (standing rule 13).
+      actions-all:
+        patterns: ["*"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
     cooldown:
       default-days: 7
     labels:
@@ -106,12 +112,13 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      actions-minor-patch:
-        update-types: ["minor", "patch"]
+      # ONE PR per target branch for every update (standing rule 13).
+      actions-all:
+        patterns: ["*"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
     cooldown:
       default-days: 7
     labels:
@@ -127,12 +134,17 @@ updates:
       interval: "weekly"
       day: "monday"
     groups:
-      actions-minor-patch:
-        update-types: ["minor", "patch"]
+      # ONE PR per target branch for every update (standing rule 13).
+      actions-all:
+        patterns: ["*"]
+      # Security updates (always opened against main): also one grouped PR.
+      actions-security:
+        applies-to: security-updates
+        patterns: ["*"]
     ignore:
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
-    open-pull-requests-limit: 5
+    open-pull-requests-limit: 1
     cooldown:
       default-days: 7
     labels:

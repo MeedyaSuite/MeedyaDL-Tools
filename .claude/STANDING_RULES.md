@@ -4,7 +4,7 @@ These rules apply to **every** session on this repo, whichever AI tool is doing
 the work (Claude Code, Codex, or another). They are the single source of truth.
 `.claude/CLAUDE.md`, `.OpenAI/AGENTS.md` and the root `AGENTS.md` all point here.
 
-Last revised: 2026-11-18 (set by the repo owner)
+Last revised: 2026-12-14 (set by the repo owner)
 
 ---
 
@@ -122,6 +122,28 @@ later. This avoids clashes when merging.
 - The rule is tool-neutral: it doesn't depend on which AI tools are used.
 - This rule also applies device-wide (see `~/.claude/CLAUDE.md` and
   `~/.codex/AGENTS.md` on the owner's machines).
+
+## 13. Dependency and security updates: one PR per target branch
+
+When GitHub Security, Dependabot or any similar tool monitors, updates or
+secures dependencies, **all the updates aimed at the same branch go into a
+single pull request.** Never leave several update PRs open against one branch.
+Several PRs on the same branch race each other: each one conflicts or has to be
+rebased every time another is merged, and a green PR can turn red or lose its
+checks. One PR per branch removes that risk.
+
+- Version updates: group every ecosystem's updates for a branch into one group
+  (`patterns: ["*"]`), and keep `open-pull-requests-limit: 1` per branch.
+- Security updates: use a grouped security-updates group so they also arrive
+  as one PR, and forward fixes onto other branches through one rolling PR per
+  branch (not one PR per fix).
+- If a tool can't group (a different ecosystem or service), batch its updates
+  by hand into one PR per branch before merging, or merge them strictly one at
+  a time, waiting for each to land.
+- A different branch gets its own PR: "one PR" means one per **target branch**,
+  not one in total (rule 11 still applies to the work branch itself).
+- This rule also applies device-wide: paste-ready text for each tool's global
+  instructions is in [`DEVICE_LEVEL_RULES.md`](DEVICE_LEVEL_RULES.md).
 
 ---
 

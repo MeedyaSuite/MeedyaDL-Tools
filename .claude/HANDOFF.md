@@ -36,6 +36,14 @@ Last updated: 2026-12-14 (security and code checking added)
 - Unverified until the first Dependabot PR: that Populate Tools runs on a
   Dependabot PR with a read-only token, and that auto-merge merges it.
 
+- 2026-12-14: new standing rule 13 (owner): all dependency/security updates
+  for one target branch go in ONE PR, to avoid merge races. Applied in
+  `dependabot.yml` (group `*`, limit 1 per branch, grouped security updates on
+  main) and `forward-port-security.yml` (one rolling PR per branch). Device
+  level text is in `.claude/DEVICE_LEVEL_RULES.md`, **not installed anywhere
+  yet**. That file had been missing since the model/effort rule: `.gitignore`
+  excluded it, so commit `21a4307` never contained it (fixed now).
+
 ## Earlier change — model tier + effort standing rule (2026-11-18)
 
 - Owner asked for a new standing rule: **gather** with Sonnet/Haiku at Medium

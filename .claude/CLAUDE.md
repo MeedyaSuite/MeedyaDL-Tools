@@ -4,6 +4,7 @@
 > [`STANDING_RULES.md`](STANDING_RULES.md) (how we work — plain English, handoff
 > kept up to date, Sonnet/Haiku (Medium) to gather, Opus (High) to plan,
 > Sonnet/Haiku (Medium) to build, Codex review loop, one working branch,
+> one grouped PR per target branch for dependency/security updates,
 > AI-tool fallback). Both apply to every session.
 
 ## Purpose
