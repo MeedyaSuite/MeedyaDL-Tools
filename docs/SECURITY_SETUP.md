@@ -48,6 +48,14 @@ cannot see them. They are covered like this instead:
 
 ## 2. Settings only you can switch on (do these once)
 
+> **About the GitHub Advanced Security trial (started December 2026):** this
+> repository is public, so every feature below is free for it and does not
+> depend on the trial. The trial matters for the private repositories. Starting
+> it does not switch the features on for a repo: each toggle below still has to
+> be turned on here (or a code security configuration applied to the repo from
+> the organisation's **Settings > Code security**). On 2026-12-14 the repo's
+> settings still reported secret scanning and push protection as disabled.
+
 GitHub does not let an automated session change repository settings (the API
 refused every settings write here), so these are manual. You need admin
 rights on the repository. This repository is public, so every feature below is free. (NetPLAYERapp and
@@ -60,8 +68,9 @@ Open the repo, then **Settings** (top bar, far right).
 ### 2.1 Dependabot alerts, security updates and the dependency graph
 
 1. Left sidebar: **Advanced Security** (older layout: **Code security and analysis**).
-2. **Dependency graph**: should read *Enabled*. If not, click **Enable**.
-   Dependency review needs it.
+2. **Dependency graph**: click **Enable**. It was **off** on 2026-12-14 (the
+   Dependency Review check got `Forbidden` and the SBOM API returned 404), even
+   though the repo is public. Dependency review cannot pass until it is on.
 3. **Dependabot alerts**: click **Enable**. GitHub then raises an alert when a
    dependency has a known vulnerability.
 4. **Dependabot security updates**: click **Enable**. GitHub then opens a PR

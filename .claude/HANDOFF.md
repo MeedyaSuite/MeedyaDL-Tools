@@ -28,6 +28,11 @@ Last updated: 2026-12-14 (security and code checking added)
 - Dependabot reads its config only from `main`, so nothing is live until
   `alpha` is merged to `main`. The new workflows have never run: check the PR's
   CodeQL, Dependency Review and Lint Workflows runs by reading the logs.
+- 2026-12-14: owner started a 30-day GitHub Advanced Security trial. Still
+  could not be activated from here (settings writes blocked; org endpoints
+  blocked). Dependabot alerts API now answers (0 alerts); secret scanning shows
+  disabled; dependency graph still off (Dependency Review 403). A grep of all
+  294 commits for tokens/keys found nothing (stopgap, not a replacement).
 - Unverified until the first Dependabot PR: that Populate Tools runs on a
   Dependabot PR with a read-only token, and that auto-merge merges it.
 
