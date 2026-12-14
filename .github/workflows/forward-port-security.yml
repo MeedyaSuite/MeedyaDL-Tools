@@ -1,0 +1,193 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# Forward-port security fixes from `main` to alpha / beta / release-candidate
+# ===========================================================================
+#
+# WHY THIS EXISTS
+# ---------------
+# Dependabot SECURITY updates (and GitHub-authored security fix PRs) can only
+# be opened against the default branch (`main`); there is no setting to fan
+# them out. Routine version updates already reach every branch directly via
+# `dependabot.yml`, but a security fix merged to `main` would never reach the
+# other channel branches on its own. This workflow closes the gap: when a
+# qualifying fix is merged into `main`, it cherry-picks the squash commit and
+# opens a PR against each target branch.
+#
+# Simplified from MeedyaDL's forward-port-security.yml / iHymns's
+# dependabot-security-backport.yml: same idea, no per-ecosystem handling,
+# because the only ecosystem here is GitHub Actions.
+#
+# WHAT QUALIFIES (deliberately broad: a missed security fix is worse than an
+# extra PR to close)
+#   * the merged PR carries a `security` or `backport` label, OR
+#   * it was authored by Dependabot AND its text mentions a vulnerability
+#     (`vulnerab`, `CVE-`, `GHSA-`).
+# Routine Dependabot version bumps do NOT qualify: they already arrive on each
+# branch through their own PRs, so forwarding them would only duplicate them.
+#
+# Run it by hand for any merged PR: Actions > this workflow > Run workflow.
+#
+# REQUIREMENTS
+# ------------
+#   * Settings > Actions > General > Workflow permissions: "Allow GitHub
+#     Actions to create and approve pull requests" must be ticked, otherwise
+#     opening the forward-port PR fails (see docs/SECURITY_SETUP.md).
+#   * Optional secret `RELEASE_PAT`: PRs opened with the built-in token do not
+#     start other workflows (GitHub's recursion guard), so without it these PRs
+#     get no automatic CI until someone pushes to them or closes and reopens
+#     them. With it, CI starts at once.
+#
+# Branches that do not exist yet (beta, release-candidate today) are skipped
+# with a notice, and start receiving fixes as soon as they are created.
+
+name: Forward-port security fixes
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      pr_number:
+        description: "Merged PR number on main to forward-port"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: forward-port-${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+  cancel-in-progress: false
+
+jobs:
+  qualify:
+    name: Decide whether to forward-port
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      go: ${{ steps.decide.outputs.go }}
+      pr: ${{ steps.decide.outputs.pr }}
+      sha: ${{ steps.decide.outputs.sha }}
+    steps:
+      - name: Evaluate qualification
+        id: decide
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.inputs.pr_number }}
+        run: |
+          set -euo pipefail
+
+          # Same lookup for both triggers, so the rules are identical.
+          PR_JSON=$(gh api "repos/${REPO}/pulls/${PR_NUMBER}")
+
+          MERGED=$(jq -r '.merged' <<<"$PR_JSON")
+          BASE=$(jq -r '.base.ref' <<<"$PR_JSON")
+          AUTHOR=$(jq -r '.user.login' <<<"$PR_JSON")
+          SHA=$(jq -r '.merge_commit_sha // ""' <<<"$PR_JSON")
+          LABELS=$(jq -r '[.labels[].name | ascii_downcase] | join(",")' <<<"$PR_JSON")
+          BODY=$(jq -r '(.title // "") + "\n" + (.body // "")' <<<"$PR_JSON")
+
+          GO=false
+          if [ "$MERGED" = "true" ] && [ "$BASE" = "main" ]; then
+            case ",${LABELS}," in
+              *,security,*|*,backport,*) GO=true ;;
+            esac
+            if [ "$GO" = "false" ] && [ "$AUTHOR" = "dependabot[bot]" ] \
+               && grep -qiE 'vulnerab|CVE-[0-9]|GHSA-' <<<"$BODY"; then
+              GO=true
+            fi
+          fi
+
+          echo "PR #${PR_NUMBER} merged=${MERGED} base=${BASE} author=${AUTHOR} labels=${LABELS} -> forward-port=${GO}"
+          {
+            echo "go=${GO}"
+            echo "pr=${PR_NUMBER}"
+            echo "sha=${SHA}"
+          } >> "$GITHUB_OUTPUT"
+
+  forward-port:
+    name: Forward-port to ${{ matrix.target }}
+    needs: qualify
+    if: needs.qualify.outputs.go == 'true' && needs.qualify.outputs.sha != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true          # one target failing must not block the others
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [alpha, beta, release-candidate]
+    steps:
+      - name: Checkout (full history)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.RELEASE_PAT || secrets.GITHUB_TOKEN }}
+
+      - name: Cherry-pick onto the target branch and open a PR
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PAT || secrets.GITHUB_TOKEN }}
+          TARGET: ${{ matrix.target }}
+          PR: ${{ needs.qualify.outputs.pr }}
+          SHA: ${{ needs.qualify.outputs.sha }}
+        run: |
+          set -euo pipefail
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if ! git ls-remote --exit-code --heads origin "refs/heads/${TARGET}" >/dev/null 2>&1; then
+            echo "::notice title=Forward-port skipped::Branch '${TARGET}' does not exist yet - skipping (it is picked up once the branch is created)."
+            exit 0
+          fi
+
+          BRANCH="forward-port/${TARGET}/pr-${PR}"
+          if git ls-remote --exit-code --heads origin "refs/heads/${BRANCH}" >/dev/null 2>&1; then
+            echo "::notice::${BRANCH} already exists - this fix was already forwarded to ${TARGET}."
+            exit 0
+          fi
+
+          # Make sure the labels exist (a missing label would make PR creation fail).
+          gh label create security --color D93F0B --description "Security fix" --force >/dev/null 2>&1 || true
+          gh label create dependencies --color 0366D6 --description "Dependency update" --force >/dev/null 2>&1 || true
+          gh label create update-tools --color 1D76DB --description "Run the full tool rebuild on this PR" --force >/dev/null 2>&1 || true
+
+          git fetch origin "${TARGET}"
+          git switch -c "${BRANCH}" "origin/${TARGET}"
+
+          # -x records the source commit in the message.
+          if ! git cherry-pick -x "${SHA}"; then
+            echo "::warning title=Forward-port conflict::Cherry-pick of ${SHA} onto ${TARGET} conflicted."
+            git cherry-pick --abort || true
+            gh issue create \
+              --title "Manual forward-port needed: PR #${PR} to ${TARGET} (security fix)" \
+              --body "The automatic cherry-pick of the security fix merged in #${PR} (commit \`${SHA}\`) onto \`${TARGET}\` hit a conflict. This is a security-relevant change - please port it by hand soon.
+
+          ---
+          _Generated by [Claude Code](https://claude.ai/code)_" \
+              --label "security" || true
+            exit 0
+          fi
+
+          git push origin "${BRANCH}"
+
+          gh pr create \
+            --base "${TARGET}" \
+            --head "${BRANCH}" \
+            --title "ci(security): forward-port #${PR} to ${TARGET}" \
+            --label "security" --label "dependencies" --label "update-tools" \
+            --body "Automatic forward-port of the security fix merged in #${PR} (commit \`${SHA}\`) onto \`${TARGET}\`.
+
+          Opened by \`.github/workflows/forward-port-security.yml\` because Dependabot security updates can only target the default branch. If CI did not start by itself, see the workflow header about the \`RELEASE_PAT\` secret.
+
+          ---
+          _Generated by [Claude Code](https://claude.ai/code)_" \
+            || echo "::warning::gh pr create failed for ${TARGET} (a PR may already exist, or Actions is not allowed to create pull requests - see docs/SECURITY_SETUP.md)."

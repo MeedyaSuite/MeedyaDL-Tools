@@ -3,11 +3,32 @@
 **Read this first in any new session.** Then read
 [`STANDING_RULES.md`](STANDING_RULES.md) and [`CLAUDE.md`](CLAUDE.md).
 
-Last updated: 2026-11-18 (model/effort standing rule added)
+Last updated: 2026-12-14 (security and code checking added)
 
 ---
 
-## Latest change — model tier + effort standing rule (2026-11-18)
+## Latest change — automated security and code checking (2026-12-14)
+
+- Owner asked for Dependabot, CodeQL and any free GitHub checks, covering
+  `alpha`, `beta` and `release-candidate` as well as `main`, modelled on
+  MeedyaDL and iHymns. Added on branch `claude/kind-goodall-ygobby`:
+  `.github/dependabot.yml` (4 entries), `codeql.yml`, `dependency-review.yml`,
+  `dependabot-auto-merge.yml`, `forward-port-security.yml`, `SECURITY.md`,
+  `docs/SECURITY_SETUP.md`. No PR opened yet (rule 11).
+- **Repo settings could NOT be changed from here**: the proxy returns 403 for
+  every settings write. The owner must switch on Dependabot alerts + security
+  updates, secret scanning + push protection, private vulnerability reporting
+  and "Allow GitHub Actions to create and approve pull requests"
+  (`docs/SECURITY_SETUP.md` section 2). Task 10 below.
+- `beta` and `release-candidate` do not exist on the remote yet; the config
+  already names them and skips them until they do.
+- Dependabot reads its config only from `main`, so nothing is live until
+  `alpha` is merged to `main`. The new workflows have never run: check the PR's
+  CodeQL, Dependency Review and Lint Workflows runs by reading the logs.
+- Unverified until the first Dependabot PR: that Populate Tools runs on a
+  Dependabot PR with a read-only token, and that auto-merge merges it.
+
+## Earlier change — model tier + effort standing rule (2026-11-18)
 
 - Owner asked for a new standing rule: **gather** with Sonnet/Haiku at Medium
   effort, **plan and analyse** with Opus at High, **implement** with
@@ -179,6 +200,7 @@ Last updated: 2026-11-18 (model/effort standing rule added)
 | 7 | MKVToolNix Linux asset: bundle libraries + launchers, clean-unpack smoke test (was PR #29) | ✅ Passed on CI (run 40334308316); now in the consolidated PR |
 | 8 | Consolidated PR #30 (#28 + #29) → green → merge to `alpha` → watch post-merge Actions | ✅ Merged `b48141d`; Lint passed. Release needs `alpha` → `main` |
 | 9 | Model tier + effort standing rule, repo level | ✅ Done on branch `claude/kind-goodall-ygobby` (not yet in a PR) |
+| 10 | Security and code checking: files added on the branch; owner to switch on the repo settings in `docs/SECURITY_SETUP.md` section 2; then PR to `alpha`, watch the checks, merge to `main` and confirm Dependabot's first runs | ⏳ Files done, owner settings pending, no PR yet |
 
 Open issues: #19 (publish SHA256SUMS — done on `main` by PR #20, could be
 closed), #17 (add rclone), #16 (MeedyaSuite org secrets), #8 (automatic

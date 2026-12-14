@@ -69,6 +69,19 @@ Current build status and tool availability for MeedyaDL-Tools.
 | **MKVToolNix (macOS)** | Official notarised DMGs (`macos/releases/<ver>/MKVToolNix-<ver>-<rev>-{arm64,x86_64}.dmg`, built for upstream by community maintainers since v98/v99 after a brief pause announced in April 2026). Packaged in the `mkvtoolnix-macos` job on `macos-latest` because the DMGs are LZFSE-compressed APFS images Linux tools can't open; SHA-256 checked, CLI tools copied with any bundled libraries, smoke-tested from a clean unpack. Failure = `::error::` annotation, no asset |
 | **potrace/vtracer (macOS)** | Compiled on `macos-latest`; x86_64 cross-built from the arm64 host; two thin assets, lipo'd by the consumer |
 
+## Security and Code Checking
+
+| Check | Where | Status |
+| ----- | ----- | ------ |
+| Dependabot version updates (GitHub Actions) | `.github/dependabot.yml`: one entry each for alpha, beta, release-candidate, main | Added 2026-12-14; live once `alpha` reaches `main`. beta/release-candidate do not exist yet, so Dependabot skips them |
+| Dependabot auto-merge | `dependabot-auto-merge.yml` | Added; waits for all checks, then squash-merges. Optional `RELEASE_PAT` secret |
+| Security-fix forward-port (main to the other branches) | `forward-port-security.yml` | Added; needs "Allow GitHub Actions to create and approve pull requests" |
+| CodeQL (`actions` language) | `codeql.yml` | Added; push, PR, weekly |
+| Dependency review | `dependency-review.yml` | Added; PRs only |
+| Dependabot alerts / security updates, secret scanning, push protection, private vulnerability reporting | Repo Settings | **Owner to switch on** (settings writes are blocked for AI sessions): see `docs/SECURITY_SETUP.md` |
+
+The mirrored tool binaries are not covered by Dependabot. The daily `check-versions` job covers unpinned tools; potrace, vtracer and ddrescue are pinned and need a manual look.
+
 ## Version Tracking
 
 Tool versions are tracked in [`versions.json`](versions.json).

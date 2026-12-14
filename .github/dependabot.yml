@@ -1,10 +1,142 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# Dependabot Version Updates Configuration
+# =========================================
+#
+# This repo has no application code, so the only dependencies Dependabot can
+# see are the GitHub Actions used by `.github/workflows/*.yml` (a compromised
+# action runs with this repo's release credentials, so keeping them current is
+# the most valuable dependency check here).
+#
+# The mirrored tool binaries (FFmpeg, yt-dlp, ...) are NOT dependencies as far
+# as GitHub is concerned. Their upstream versions are tracked by the daily
+# `check-versions` job in populate.yml (see versions.json); potrace, vtracer
+# and ddrescue are pinned on purpose and bumped by hand.
+#
+# Same model as MeedyaDL: one entry per channel branch
+# ----------------------------------------------------
+# Version updates are opened directly against every channel branch --
+# `alpha`, `beta`, `release-candidate` and `main` -- so each channel gets its
+# own weekly, grouped bump instead of waiting for a promotion. The entries are
+# identical apart from `target-branch`.
+#
+# Until `beta` and `release-candidate` exist in this repo, Dependabot logs
+# "target branch not found" for those two entries and skips them. That is
+# harmless and fixes itself the day the branches are created.
+#
+# ROUTINE UPDATES vs SECURITY FIXES
+# ---------------------------------
+# GitHub runs two separate Dependabot systems, and only one reads this file:
+#
+#   * VERSION updates (below) honour `target-branch`.
+#   * SECURITY updates always open against the default branch (`main`) and
+#     ignore `target-branch` entirely. `.github/workflows/forward-port-security.yml`
+#     copies a merged security fix from `main` onto alpha/beta/release-candidate.
+#
+# Dependabot only ever reads THIS file from the default branch (`main`), so
+# nothing here is live until `alpha` has been merged into `main`.
+#
+# Supply-chain safety
+# -------------------
+#   * `cooldown`: wait 7 days after a release before proposing it, so a
+#     freshly published (possibly compromised) release is not merged within
+#     hours. Cooldown does not delay security updates.
+#   * Major bumps are ignored: they need a manual migration (Node runtime
+#     changes etc.). Check for them by hand each quarter.
+#   * Updates are grouped (minor + patch) so each branch gets at most one PR a
+#     week.
+#
+# Labels: every PR gets `dependencies` plus `update-tools`. The latter is what
+# makes populate.yml run its full test build on the PR (no release is made on
+# a PR), so a bumped action is proven against the real build before it merges.
+#
+# Auto-merge: see .github/workflows/dependabot-auto-merge.yml.
+#
+# @see https://docs.github.com/en/code-security/dependabot/dependabot-version-updates
+
 version: 2
 updates:
   - package-ecosystem: "github-actions"
     directory: "/"
+    target-branch: "alpha"
     schedule:
-      interval: "monthly"
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
+      - "update-tools"
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "beta"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "update-tools"
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "release-candidate"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "update-tools"
+    commit-message:
+      prefix: "ci"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    target-branch: "main"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      actions-minor-patch:
+        update-types: ["minor", "patch"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+    open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
+    labels:
+      - "dependencies"
+      - "update-tools"
     commit-message:
       prefix: "ci"

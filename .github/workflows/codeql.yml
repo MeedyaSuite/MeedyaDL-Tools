@@ -1,0 +1,77 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# CodeQL Code Scanning
+# ====================
+#
+# Static analysis of this repo's GitHub Actions workflows (script injection,
+# untrusted input reaching a shell, over-broad permissions, unpinned
+# third-party actions, ...). Results appear under Security > Code scanning.
+#
+# Why a workflow file and not GitHub's "Default setup": Default setup only
+# scans the default branch and PRs into it. This file also covers `alpha`,
+# `beta` and `release-candidate`, and adds a weekly run so new CodeQL queries
+# are applied to code that has not changed. (Default setup is currently "not
+# configured", so the two do not clash. If someone turns Default setup on,
+# turn it off again or every scan will fail with a configuration conflict.)
+#
+# Language: `actions` only. The repo has no other source code. The Python in
+# `shell: python` steps is embedded in YAML and is covered by the `actions`
+# queries, not by a Python scan.
+#
+# A finding never fails this check by itself; it shows up as an alert. To make
+# findings block a merge, require code scanning results in the branch ruleset
+# (see docs/SECURITY_SETUP.md).
+
+name: CodeQL
+
+on:
+  push:
+    branches: [main, alpha, beta, release-candidate]
+  pull_request:
+    branches: [main, alpha, beta, release-candidate]
+  schedule:
+    # Weekly, Tuesday 03:17 UTC (off the hour on purpose, to dodge the rush).
+    - cron: "17 3 * * 2"
+  workflow_dispatch:
+
+# Cancel superseded runs for the same branch or PR.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# Nothing is granted by default; the job asks for what it needs.
+permissions: {}
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+      contents: read
+      actions: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - language: actions
+            build-mode: none
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@ffc7fcb0bf2af26a8781c331b5da2f3c9cbe7a2e # v4.39.6
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: ${{ matrix.build-mode }}
+          queries: security-and-quality
+
+      - name: Perform CodeQL analysis
+        uses: github/codeql-action/analyze@ffc7fcb0bf2af26a8781c331b5da2f3c9cbe7a2e # v4.39.6
+        with:
+          category: "/language:${{ matrix.language }}"

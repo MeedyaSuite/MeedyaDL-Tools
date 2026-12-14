@@ -1,0 +1,173 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# Dependabot Auto-merge
+# =====================
+#
+# Squash-merges a Dependabot pull request once EVERY check on it has passed,
+# for PRs into `alpha`, `beta`, `release-candidate` or `main` (the branches
+# `.github/dependabot.yml` targets; `main` also receives Dependabot SECURITY
+# updates, which GitHub always opens against the default branch).
+#
+# Same approach as MeedyaDL's dependabot-auto-merge.yml, adapted to this repo:
+#
+#   * No branch-protection change is needed. This repo requires no status
+#     checks, so a plain `gh pr merge --auto` would merge instantly, before CI
+#     runs. Instead this workflow waits for the checks and merges only when
+#     they are all green.
+#   * It runs on `workflow_run` of "CodeQL", which runs on every PR into those
+#     branches, and then `gh pr checks --watch --fail-fast` waits for ALL the
+#     other checks too (Lint Workflows, Dependency Review and, because
+#     Dependabot labels its PRs `update-tools`, the full Populate Tools test
+#     build). Any red check means no merge.
+#   * `workflow_run` runs trusted base-branch code and never checks out or
+#     runs PR code, so the usual privileged-trigger risk does not apply. Event
+#     values are passed through `env:`, never interpolated into scripts.
+#
+# TOKEN
+# -----
+# If a repo secret `RELEASE_PAT` (a PAT with contents + pull-requests write)
+# exists, the merge is done with it, so it behaves like a human merge and
+# triggers downstream workflows (Populate Tools on a push to main, the
+# forward-port workflow). Without it the built-in GITHUB_TOKEN is used, which
+# works but triggers nothing downstream (GitHub's recursion guard); for a merge
+# into `main` this workflow therefore dispatches forward-port-security.yml
+# itself so security fixes are still copied to the other branches.
+#
+# SAFETY
+# ------
+# Only PRs whose author is Dependabot, whose base is one of the four branches
+# and whose head commit is the one CI ran on are merged. Major version bumps
+# are ignored by dependabot.yml, so only minor/patch updates and security
+# fixes arrive here, after Dependabot's 7-day cooldown (security: immediate).
+
+name: Dependabot auto-merge
+
+on:
+  workflow_run:
+    workflows: ["CodeQL"]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  # One evaluation per head commit; a newer CI completion supersedes.
+  group: dependabot-automerge-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  auto-merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+      pull-requests: write
+      checks: read
+      actions: write
+    # Only for a pull-request CodeQL run that succeeded. Everything else (the
+    # Dependabot-author gate, the branch gate) is resolved from the live PR.
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success'
+    steps:
+      - name: Resolve the PR and decide eligibility
+        id: gate
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+
+          PR_JSON=$(gh pr list --repo "$REPO" --head "$HEAD_BRANCH" --state open \
+            --json number,author,baseRefName,url,headRefOid \
+            --jq '.[0] // empty')
+
+          if [ -z "$PR_JSON" ]; then
+            echo "::notice::No open PR for head branch '$HEAD_BRANCH' - nothing to merge."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          NUMBER=$(jq -r '.number' <<<"$PR_JSON")
+          AUTHOR=$(jq -r '.author.login' <<<"$PR_JSON")
+          BASE=$(jq -r '.baseRefName' <<<"$PR_JSON")
+          URL=$(jq -r '.url' <<<"$PR_JSON")
+          HEAD_OID=$(jq -r '.headRefOid' <<<"$PR_JSON")
+
+          # `gh pr list --json` (GraphQL) names Dependabot "app/dependabot";
+          # the REST API says "dependabot[bot]". Accept both. A person cannot
+          # take either name: user names cannot contain "[" or "/".
+          case "$AUTHOR" in
+            "dependabot[bot]"|"app/dependabot") : ;;
+            *)
+              echo "::notice::PR #$NUMBER author is '$AUTHOR', not Dependabot - skipping."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          case "$BASE" in
+            alpha|beta|release-candidate|main) : ;;
+            *)
+              echo "::notice::PR #$NUMBER targets '$BASE' - not auto-merged; leaving for review."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+              ;;
+          esac
+
+          # The PR head must still be the commit CI ran on; if Dependabot
+          # rebased since, a newer run will handle the new commit.
+          if [ "$HEAD_OID" != "$HEAD_SHA" ]; then
+            echo "::notice::PR #$NUMBER head ($HEAD_OID) moved past the CI commit ($HEAD_SHA) - waiting for the newer run."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "::notice::PR #$NUMBER by $AUTHOR -> $BASE is eligible; verifying all checks before merge."
+          {
+            echo "proceed=true"
+            echo "pr_url=$URL"
+            echo "pr_number=$NUMBER"
+            echo "base=$BASE"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Wait for every check to pass, then squash-merge
+        if: steps.gate.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.RELEASE_PAT || secrets.GITHUB_TOKEN }}
+          HAVE_PAT: ${{ secrets.RELEASE_PAT != '' }}
+          REPO: ${{ github.repository }}
+          PR_URL: ${{ steps.gate.outputs.pr_url }}
+          PR_NUMBER: ${{ steps.gate.outputs.pr_number }}
+          BASE: ${{ steps.gate.outputs.base }}
+        run: |
+          set -euo pipefail
+
+          # Block until every check on the PR is finished; --fail-fast stops
+          # the moment any check is red, so a failure prevents the merge.
+          echo "→ Waiting for all checks on PR #$PR_NUMBER ..."
+          gh pr checks "$PR_URL" --watch --fail-fast --interval 30
+
+          # Another run (e.g. a second CodeQL completion) may have merged it.
+          STATE=$(gh pr view "$PR_URL" --json state --jq .state)
+          if [ "$STATE" != "OPEN" ]; then
+            echo "::notice::PR #$PR_NUMBER is already $STATE - nothing to do."
+            exit 0
+          fi
+
+          echo "→ All checks passed - squash-merging PR #$PR_NUMBER into $BASE."
+          gh pr merge "$PR_URL" --squash --delete-branch
+          echo "✓ Merged PR #$PR_NUMBER into $BASE."
+
+          # A merge made with GITHUB_TOKEN does not fire the forward-port
+          # workflow's pull_request_target trigger, so start it explicitly
+          # (workflow_dispatch IS allowed). With RELEASE_PAT the normal trigger
+          # fires, so skip this to avoid a duplicate run.
+          if [ "$BASE" = "main" ] && [ "$HAVE_PAT" != "true" ]; then
+            echo "→ Dispatching forward-port-security.yml for PR #$PR_NUMBER."
+            gh workflow run forward-port-security.yml --repo "$REPO" --ref main \
+              -f "pr_number=$PR_NUMBER"
+          fi

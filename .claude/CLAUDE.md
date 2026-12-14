@@ -65,7 +65,9 @@ potrace, vtracer and ddrescue are compiled from source (for MeedyaConverter, DR-
 | `README.md` | Public docs with tool/platform matrix |
 | `DEV_Status.md` | Build status and known limitations |
 | `LICENSE.md` | MIT for repo + per-tool upstream licenses |
-| `.github/dependabot.yml` | GitHub Actions version updates (monthly) |
+| `.github/dependabot.yml` | GitHub Actions version updates (weekly, one entry per branch: alpha, beta, release-candidate, main) |
+| `.github/workflows/codeql.yml`, `dependency-review.yml`, `dependabot-auto-merge.yml`, `forward-port-security.yml` | Code scanning, PR dependency review, Dependabot auto-merge, security-fix forward-port |
+| `SECURITY.md`, `docs/SECURITY_SETUP.md` | Security policy and the owner's step-by-step setup guide |
 | `.claude/settings.json` | Project Claude Code settings (enables the `dev-team` plugin) |
 | `.claude/HANDOFF.md` | Current state of play — update as you go |
 | `.claude/STANDING_RULES.md` | Standing rules for all AI tools |

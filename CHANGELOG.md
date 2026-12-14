@@ -7,6 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Automated security and code checking** on `main`, `alpha`, `beta` and `release-candidate`: Dependabot version updates for GitHub Actions (weekly, grouped, 7-day cooldown, one entry per branch) with auto-merge once every check is green; CodeQL code scanning of the workflows; dependency review on PRs; forward-port of Dependabot security fixes from `main` to the other three branches; `SECURITY.md`; and a step-by-step guide to the GitHub settings only an owner can switch on (`docs/SECURITY_SETUP.md`)
 - **potrace + VTracer**: compiled from source for MeedyaConverter vector tracing (Linux x86_64/aarch64, macOS aarch64 + x86_64), version-pinned, with source tarballs attached to each release
 - **GNU ddrescue**: compiled from source (Linux x86_64) with its GPL source tarball attached to each release — first of the GPL optical-disc tools for MeedyaConverter
 - **SHA256SUMS**: every release publishes a `SHA256SUMS` asset; macOS FFmpeg is now a real arm64 build plus x86_64
