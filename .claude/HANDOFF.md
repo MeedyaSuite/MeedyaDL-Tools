@@ -13,8 +13,11 @@ Last updated: 2026-12-14 (security and code checking added)
   `alpha`, `beta` and `release-candidate` as well as `main`, modelled on
   MeedyaDL and iHymns. Added on branch `claude/kind-goodall-ygobby`:
   `.github/dependabot.yml` (4 entries), `codeql.yml`, `dependency-review.yml`,
-  `dependabot-auto-merge.yml`, `forward-port-security.yml`, `SECURITY.md`,
-  `docs/SECURITY_SETUP.md`. No PR opened yet (rule 11).
+  `dependabot-auto-merge.yml`, `forward-port-security.yml`, `lint-markdown.yml`
+  (+ `.markdownlint-cli2.jsonc`), `SECURITY.md`, `docs/SECURITY_SETUP.md`.
+  Owner said yes to the PR; it is PR to `alpha` with the `update-tools` label.
+  NetPLAYERapp and Go2My.Link (private) use Dependabot + actionlint + language
+  linters only, no CodeQL: markdown lint was the one check we lacked.
 - **Repo settings could NOT be changed from here**: the proxy returns 403 for
   every settings write. The owner must switch on Dependabot alerts + security
   updates, secret scanning + push protection, private vulnerability reporting
@@ -120,6 +123,7 @@ Last updated: 2026-12-14 (security and code checking added)
   DEV_Status updated).
 
 ## Background
+
 - **`alpha` branch:** created from `main` on 2026-10-26 (it did not exist
   before). Pushes to `alpha` do **not** cut a release — only pushes to `main`
   do. Getting the work released means a later `alpha` → `main` merge.

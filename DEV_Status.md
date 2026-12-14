@@ -78,6 +78,7 @@ Current build status and tool availability for MeedyaDL-Tools.
 | Security-fix forward-port (main to the other branches) | `forward-port-security.yml` | Added; needs "Allow GitHub Actions to create and approve pull requests" |
 | CodeQL (`actions` language) | `codeql.yml` | Added; push, PR, weekly |
 | Dependency review | `dependency-review.yml` | Added; PRs only |
+| Markdown lint | `lint-markdown.yml`, `.markdownlint-cli2.jsonc` | Added; mirrors NetPLAYERapp's `lint-markdown` check |
 | Dependabot alerts / security updates, secret scanning, push protection, private vulnerability reporting | Repo Settings | **Owner to switch on** (settings writes are blocked for AI sessions): see `docs/SECURITY_SETUP.md` |
 
 The mirrored tool binaries are not covered by Dependabot. The daily `check-versions` job covers unpinned tools; potrace, vtracer and ddrescue are pinned and need a manual look.
@@ -122,6 +123,7 @@ the `env:` block of `populate.yml`; only `ddrescue` (the one actually built) is
 tracked in `versions.json`, because `versions.json` records what was packaged.
 
 **Done:**
+
 - `ddrescue` (GPLv3) — Linux x86_64 build **from source**, with the source
   tarball archived to the release as `ddrescue-<ver>.src.tar.lz`. This is the
   working template: fetch upstream source → build → stage binary → stage
@@ -130,6 +132,7 @@ tracked in `versions.json`, because `versions.json` records what was packaged.
   it only rebuilds when `DDRESCUE_VERSION` changes (or on a forced rebuild).
 
 **Follow-ups (same pattern; each needs this repo's CI to validate the build):**
+
 - `cdrdao` (GPLv2), `cdparanoia` (GPLv2), `wodim` / cdrkit (GPLv2) — Linux
   builds. Their builds are finicky (autotools of varying vintage, external
   deps: libao/libvorbis/libmad for cdrdao) and were not authored blind; add

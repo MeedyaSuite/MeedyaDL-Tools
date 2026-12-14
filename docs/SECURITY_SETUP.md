@@ -15,6 +15,7 @@ Last updated: 2026-12-14
 | CodeQL code scanning | `.github/workflows/codeql.yml` | Scans the workflow files for injection, over-broad permissions and similar; weekly plus on every push and PR | the four branches |
 | Dependency review | `.github/workflows/dependency-review.yml` | Fails a PR that introduces a known-vulnerable action | PRs into the four branches |
 | Workflow lint | `.github/workflows/lint.yml` (already existed) | actionlint on every workflow change | every branch |
+| Markdown lint | `.github/workflows/lint-markdown.yml` + `.markdownlint-cli2.jsonc` | markdownlint on every Markdown change (same check NetPLAYERapp and Go2My.Link-style repos use) | the four branches |
 | Security policy | `SECURITY.md` | Tells people how to report a vulnerability privately | the whole repo |
 
 Two things to know:
@@ -49,8 +50,10 @@ cannot see them. They are covered like this instead:
 
 GitHub does not let an automated session change repository settings (the API
 refused every settings write here), so these are manual. You need admin
-rights on the repository. Public repositories get every feature below for
-free.
+rights on the repository. This repository is public, so every feature below is free. (NetPLAYERapp and
+Go2My.Link are private, where CodeQL, secret scanning and dependency review
+need paid Advanced Security; that is why those two run only Dependabot,
+actionlint and language linters. Here we can use all of them.)
 
 Open the repo, then **Settings** (top bar, far right).
 
