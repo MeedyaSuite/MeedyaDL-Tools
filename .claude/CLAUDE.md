@@ -56,3 +56,7 @@ FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Vo
 | `DEV_Status.md` | Build status and known limitations |
 | `LICENSE.md` | MIT for repo + per-tool upstream licenses |
 | `.github/dependabot.yml` | GitHub Actions version updates (monthly) |
+
+## Weekly upstream check (issue #33)
+
+`.github/workflows/check-upstream.yml` runs `scripts/check_updates.py` weekly and opens at most one grouped pull request on `tools/grouped-updates`. It never merges or pushes to `main`. `upstream-sources.json` says where to look; `upstream-versions.json` holds awareness for packaged tools; `versions.json` stays "last packaged" (plus source-only entries). yt-dlp is excluded (D-426). FDK AAC / xHE-AAC binaries are never hosted. Tests: `python3 -m unittest discover tests`.

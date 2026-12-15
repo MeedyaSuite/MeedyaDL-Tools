@@ -1,3 +1,10 @@
+# Dependency and security updates arrive as ONE pull request per ecosystem
+# and folder, so they cannot race each other at merge time (owner rule A19,
+# MeedyaMuxer D-406). Nothing merges by itself; the owner approves each merge.
+#
+# Only GitHub Actions is used here (no package manifests). GitHub cannot
+# group two ecosystems or two folders together, so if one is added later it
+# gets its own entry below with the same two groups.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -8,3 +15,14 @@ updates:
       - "dependencies"
     commit-message:
       prefix: "ci"
+    groups:
+      # every version update (major, minor, patch) in one pull request
+      all-version-updates:
+        applies-to: version-updates
+        patterns:
+          - "*"
+      # every security update in one pull request
+      all-security-updates:
+        applies-to: security-updates
+        patterns:
+          - "*"

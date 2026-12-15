@@ -1,0 +1,82 @@
+# Copyright (c) 2024-2026 MeedyaDL
+# Licensed under the MIT License. See LICENSE file in the project root.
+#
+# Check Upstream Versions
+# =======================
+# Once a week, looks up the newest upstream release of every tracked tool
+# (see upstream-sources.json) and, if anything is new, opens AT MOST ONE
+# pull request holding all the new versions, with each tool's changelog link
+# in the description. The same update branch and the same pull request are
+# reused on every run, so there is never more than one.
+#
+# This workflow never merges, tags or publishes anything and never pushes
+# to main. yt-dlp is not handled here: "Populate Tools" keeps publishing it
+# daily (owner decision D-426). FDK AAC / xHE-AAC encoder binaries are never
+# hosted; they are tracked as source versions only.
+#
+# One-time repository setting needed: Settings > Actions > General >
+# "Allow GitHub Actions to create and approve pull requests".
+
+name: Check Upstream Versions
+
+on:
+  schedule:
+    - cron: "0 7 * * 1"   # Mondays 07:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: check-upstream
+  cancel-in-progress: false
+
+env:
+  UPDATE_BRANCH: tools/grouped-updates
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover tests
+
+      - name: Look for new upstream versions
+        id: check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 scripts/check_updates.py --write
+
+      - name: Push the update branch and open or refresh the one pull request
+        if: steps.check.outputs.updates != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$UPDATE_BRANCH"
+          git add versions.json upstream-versions.json
+          git commit -m "chore: record new upstream tool versions"
+          # This branch belongs to the automation and is rebuilt from main
+          # each run. It is never main.
+          git push --force origin "$UPDATE_BRANCH"
+          EXISTING=$(gh pr list --head "$UPDATE_BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh pr edit "$EXISTING" --body-file update-pr-body.md
+            echo "✓ refreshed pull request #$EXISTING"
+          else
+            gh pr create --base main --head "$UPDATE_BRANCH" \
+              --title "chore: new upstream tool versions" \
+              --body-file update-pr-body.md
+            echo "✓ opened the grouped pull request"
+          fi

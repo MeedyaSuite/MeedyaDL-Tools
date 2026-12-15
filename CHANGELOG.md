@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Weekly upstream check** (issue #33): one grouped pull request for all new upstream tool versions, with changelog links; source-only tracking for dovi_tool, hdr10plus_tool, Opus, zimg, FDK AAC and FFmpeg
+- **Dependabot grouping**: version and security updates each arrive as one pull request
 - **9 new tools**: yt-dlp, aria2c, fpcalc, get_iplayer, Votify, gytmdl, gamdl, AMdecrypt, Wrapper
 - **Expanded platform support**: Linux aarch64, Windows ARM64, macOS ARM (Apple Silicon), Linux armhf (Raspberry Pi)
 - **PyInstaller builds**: Standalone executables for Python tools (Votify, gytmdl, gamdl) across all platforms

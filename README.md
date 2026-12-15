@@ -93,6 +93,19 @@ The **Populate Tools** workflow automatically:
 | **PR with label** | Add `update-tools` label to a PR | Testing workflow changes before merging |
 | **Daily schedule** | Automatic every day at 06:00 UTC | Catches upstream updates promptly (only rebuilds changed tools) |
 
+### Weekly upstream check (one grouped pull request)
+
+The **Check Upstream Versions** workflow runs every Monday at 07:00 UTC (and on demand from the Actions tab). It looks up the newest upstream release of every tool listed in `upstream-sources.json` and, if anything is new, opens **one** pull request on the branch `tools/grouped-updates` with every new version in a table and a changelog link for each tool. If that pull request is already open, it is refreshed instead of a second one being made.
+
+- It never merges anything, never tags or publishes, and never pushes to `main`. A person merges the pull request.
+- Merging it to `main` records the new versions and also runs **Populate Tools**, which rebuilds the hosted tools from the newest upstream releases.
+- `upstream-versions.json` records the newest upstream version of each packaged tool. `versions.json` stays "what was last packaged", so the daily build still knows what to rebuild.
+- **Source-only tools** are tracked in `versions.json` for version awareness and are never packaged here: `dovi_tool`, `hdr10plus_tool`, `opus`, `zimg`, `fdk-aac` and `ffmpeg_source`. FDK AAC and xHE-AAC encoder binaries are never hosted in this repository.
+- **yt-dlp** is not part of the pull request. It keeps its daily automatic publishing.
+- The check is `scripts/check_updates.py` (standard library only). Run its offline tests with `python3 -m unittest discover tests`.
+- One repository setting is needed once: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+- Dependabot (GitHub Actions only) is set up so version updates and security updates each arrive as one pull request.
+
 ### How to update when an upstream tool releases a new version
 
 No code changes are needed. The workflow always fetches the **latest** version from each upstream source. Simply:

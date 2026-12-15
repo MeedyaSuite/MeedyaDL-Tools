@@ -38,3 +38,4 @@ npm-debug.log*
 .open/
 .chatgpt/
 .codex/
+update-pr-body.md

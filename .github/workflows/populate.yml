@@ -280,7 +280,13 @@ jobs:
               except Exception:
                   return ""
 
-          versions = {}
+          # Start from the existing file so source-tracking entries that are
+          # never packaged here (dovi_tool, opus, fdk-aac, ...) are kept.
+          try:
+              with open("versions.json") as f:
+                  versions = json.load(f)
+          except Exception:
+              versions = {}
           versions["ffmpeg"] = gh_api("repos/BtbN/FFmpeg-Builds/releases/latest", ".published_at")
           versions["ffmpeg_macos_arm"] = osxexperts_ffmpeg_arm()
           versions["yt-dlp"] = gh_api("repos/yt-dlp/yt-dlp/releases/latest")
