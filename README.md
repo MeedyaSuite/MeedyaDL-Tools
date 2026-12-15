@@ -13,7 +13,7 @@ This repository serves as a **mirror** for external tool binaries that MeedyaDL 
 
 | Tool | Description | Upstream Source | License |
 | ---- | ----------- | -------------- | ------- |
-| **FFmpeg** | Media encoder/decoder | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | GPL v2+ |
+| **FFmpeg** | Media encoder/decoder | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) | GPL v3 |
 | **yt-dlp** | Video/audio downloader | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) | Unlicense |
 | **mp4decrypt** | MP4 DRM decryption | [Bento4 SDK](https://www.bok.net/Bento4/) | GPL v2 |
 | **MP4Box** | MP4 multiplexer | [GPAC](https://gpac.io/) | LGPL v2.1 |
@@ -53,10 +53,10 @@ This repository serves as a **mirror** for external tool binaries that MeedyaDL 
 | MediaInfo | Y | Y | — | Y | Y | Y |
 | OF-Scraper | Y | Y | — | Y | — | Y |
 | MKVToolNix | Y | — | — | Y | — | Y*** |
-| dovi_tool | Y | Y | — | Y | Y | Y**** |
-| hdr10plus_tool | Y | Y | — | Y | Y | Y**** |
+| dovi_tool | Y | Y | — | Y | Y | Y (universal) |
+| hdr10plus_tool | Y | Y | — | Y | Y | Y (universal) |
 
-**Y** = pre-built binary &nbsp; **Y*** = Perl script (requires Perl runtime) &nbsp; **Y**** = Windows installer &nbsp; **Y***** = x86_64 via Rosetta 2 &nbsp; **Y******* = one universal (arm64 + x86_64) build, asset name ends `macos-universal` &nbsp; **—** = not available
+**Y** = pre-built binary &nbsp; **Y*** = Perl script (requires Perl runtime) &nbsp; **Y**** = Windows installer &nbsp; **Y***** = x86_64 via Rosetta 2 &nbsp; **Y (universal)** = one build for both arm64 and x86_64, asset name ends `macos-universal` &nbsp; **—** = not available
 
 ## Asset Naming Convention
 
@@ -126,6 +126,10 @@ Every release carries a `NOTICE-<tool>.txt` file for each hosted tool, plus `NOT
 - **The workflow fails before anything is released** if a hosted tool has no entry in `tool-notices.json`, its licence text cannot be downloaded, or a notice file is missing or empty. To host a new tool, add its entry first.
 - Two tools, gytmdl and AMdecrypt, publish no licence at all upstream. Their notices say so plainly. Check the right to redistribute them.
 - Offline tests: `python3 -m unittest discover tests`.
+
+### What "approved" means today
+
+The weekly pull request is meant to be the owner's approval of new versions. Today that approval is only partly real. Merging the pull request approves the version numbers written in `versions.json`, but the rebuild that follows the merge downloads whatever each upstream project calls its newest release at the moment the build runs. If an upstream publishes a newer release between the weekly check and the merge, that newer release is what gets built and published, and `versions.json` is then rewritten to match what was actually fetched. So "approved" means "the newest at the moment of the merge", not "the exact versions in the pull request". Pinning the build to the approved versions is not done yet; it is tracked as a separate issue.
 
 ### How to update when an upstream tool releases a new version
 

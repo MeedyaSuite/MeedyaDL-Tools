@@ -36,7 +36,7 @@ The binaries distributed via this repository's GitHub Releases are redistributed
 
 | Tool | Upstream Project | License | Source |
 | ---- | --------------- | ------- | ------ |
-| **FFmpeg** | FFmpeg | GPL v2+ / LGPL v2.1+ | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
+| **FFmpeg** | FFmpeg | GPL v3 | [BtbN/FFmpeg-Builds](https://github.com/BtbN/FFmpeg-Builds) |
 | **yt-dlp** | yt-dlp | Unlicense | [yt-dlp/yt-dlp](https://github.com/yt-dlp/yt-dlp) |
 | **mp4decrypt** | Bento4 | GPL v2 | [axiomatic-systems/Bento4](https://github.com/axiomatic-systems/Bento4) |
 | **MP4Box** | GPAC | LGPL v2.1 | [gpac/gpac](https://github.com/gpac/gpac) |
@@ -57,7 +57,7 @@ The binaries distributed via this repository's GitHub Releases are redistributed
 
 ### License Compliance Notes
 
-- **GPL v2+ tools** (FFmpeg, mp4decrypt, aria2c, MKVToolNix): Source code is available at the upstream repositories linked above. These binaries are unmodified redistributions.
+- **GPL tools** (FFmpeg is GPL v3 because the builds use `--enable-gpl --enable-version3`; mp4decrypt, aria2c and MKVToolNix are GPL v2): Source code is available at the upstream repositories linked above. These binaries are unmodified redistributions.
 - **LGPL v2.1 tools** (MP4Box, fpcalc): Dynamically linked where applicable. Source code available at upstream repositories.
 - **BSD-2-Clause tools** (MediaInfo): Very permissive; redistribution requires retaining the copyright notice and disclaimer.
 - **Unlicensed tools** (yt-dlp): Distributed under the Unlicense, placing the work in the public domain.

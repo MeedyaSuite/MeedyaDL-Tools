@@ -41,6 +41,21 @@ PLATFORMS = [
 ]
 
 
+class _DropAuthOnRedirect(urllib.request.HTTPRedirectHandler):
+    """Never send the token to whatever address a redirect points at."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        new = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if new is not None:
+            for name in list(new.headers):
+                if name.lower() == "authorization":
+                    del new.headers[name]
+            for name in list(new.unredirected_hdrs):
+                if name.lower() == "authorization":
+                    del new.unredirected_hdrs[name]
+        return new
+
+
 def http_get(url, token=None, accept=None):
     headers = {"User-Agent": USER_AGENT}
     if accept:
@@ -48,7 +63,7 @@ def http_get(url, token=None, accept=None):
     if token and url.startswith("https://api.github.com/"):
         headers["Authorization"] = "Bearer " + token
     req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=120) as resp:
+    with urllib.request.build_opener(_DropAuthOnRedirect).open(req, timeout=120) as resp:
         return resp.read()
 
 
@@ -123,7 +138,12 @@ def package(tool, release, out_dir, get):
     wanted = pick_assets(release, tool)
     if not wanted:
         raise RuntimeError("no known program archives in release %s" % release.get("tag_name"))
-    written = []
+    if len(wanted) != len(PLATFORMS):
+        raise RuntimeError("upstream release %s lacks some platforms (found %d of %d)" % (
+            release.get("tag_name"), len(wanted), len(PLATFORMS)))
+    # Verify and repack EVERY platform first; write only if all succeed, so
+    # a failure never leaves a partial set behind.
+    ready = []
     for (os_name, arch), asset in sorted(wanted.items()):
         want = expected_sha(asset, assets_by_name, get)
         if not want:
@@ -134,7 +154,9 @@ def package(tool, release, out_dir, get):
             raise RuntimeError("%s: checksum mismatch (upstream %s, downloaded %s)" % (asset["name"], want, got))
         program = tool + (".exe" if os_name == "windows" else "")
         ext, packed = repack(program, extract_program(data, asset["name"], program), os_name)
-        name = "%s-%s-%s.%s" % (tool, os_name, arch, ext)
+        ready.append(("%s-%s-%s.%s" % (tool, os_name, arch, ext), packed))
+    written = []
+    for name, packed in ready:
         with open(os.path.join(out_dir, name), "wb") as f:
             f.write(packed)
         with open(os.path.join(out_dir, name + ".sha256"), "w") as f:

@@ -19,6 +19,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.request
 
 USER_AGENT = "MeedyaSuite-tools-notices"
@@ -46,19 +47,31 @@ def hosted_tools(folder):
     return sorted(found)
 
 
-def get_licence(spec, fetch):
-    """Return (text, url). An empty urls list means upstream publishes none."""
+def get_licence(spec, fetch, version="", sleep=time.sleep, tries=3):
+    """Return (text, url). An empty urls list means upstream publishes none.
+
+    A `{version}` in a URL is replaced by the packaged version (a URL that
+    needs one is skipped when none is recorded). Each URL is tried a few
+    times before the next one.
+    """
     if not spec.get("licence_urls"):
         return NO_LICENCE, ""
     last = None
-    for url in spec["licence_urls"]:
-        try:
-            text = fetch(url)
-        except Exception as exc:
-            last = exc
+    for template in spec["licence_urls"]:
+        if "{version}" in template and not version:
             continue
-        if text.strip():
-            return text.strip("\n"), url
+        url = template.replace("{version}", version)
+        for attempt in range(tries):
+            try:
+                text = fetch(url)
+            except Exception as exc:
+                last = exc
+                if attempt + 1 < tries:
+                    sleep(2 * (attempt + 1))
+                continue
+            if text.strip():
+                return text.strip("\n"), url
+            break
     raise RuntimeError("could not download any licence text (%s)" % (
         last.__class__.__name__ if last else "empty"))
 
@@ -92,7 +105,7 @@ def render(tool, spec, version, licence_text, licence_url, build_options):
     return "\n".join(lines)
 
 
-def build_notices(folder, spec_all, versions, fetch, build_options=None):
+def build_notices(folder, spec_all, versions, fetch, build_options=None, sleep=time.sleep):
     """Write the notices. Returns (index, problems)."""
     build_options = build_options or {}
     index, problems = {}, []
@@ -101,12 +114,12 @@ def build_notices(folder, spec_all, versions, fetch, build_options=None):
         if spec is None:
             problems.append("%s: hosted but has no entry in tool-notices.json" % tool)
             continue
+        version = versions.get(spec.get("version_key") or "", "")
         try:
-            text, url = get_licence(spec, fetch)
+            text, url = get_licence(spec, fetch, version, sleep)
         except Exception as exc:
             problems.append("%s: %s" % (tool, exc))
             continue
-        version = versions.get(spec.get("version_key") or "", "")
         body = render(tool, spec, version, text, url, build_options.get(tool))
         name = "NOTICE-%s.txt" % tool
         with open(os.path.join(folder, name), "w", encoding="utf-8") as f:

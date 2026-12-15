@@ -284,12 +284,17 @@ jobs:
   download-binaries:
     needs: [check-versions]
     runs-on: ubuntu-latest
+    # Runs downloaded programs' archives; it needs no write access.
+    permissions:
+      contents: read
     if: >-
       needs.check-versions.outputs.any_binary_changed == 'true' &&
       (github.event_name != 'pull_request' ||
       contains(github.event.pull_request.labels.*.name, 'update-tools'))
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Install extraction tools
         run: |
@@ -1394,6 +1399,53 @@ jobs:
           if-no-files-found: warn
 
   # =====================================================================
+  # Job 2a: record FFmpeg's build options for its licence notice (issue #35)
+  # Runs the downloaded FFmpeg once with `-version`. This job has NO
+  # permissions and no checkout, so the downloaded program never sees a
+  # repository token. If this run did not rebuild FFmpeg, the program is
+  # taken from the current public `latest` release instead.
+  # =====================================================================
+  ffmpeg-build-options:
+    needs: [check-versions, download-binaries]
+    runs-on: ubuntu-latest
+    permissions: {}
+    if: >-
+      always() &&
+      github.event_name != 'pull_request' &&
+      needs.check-versions.outputs.any_changed == 'true'
+    steps:
+      - name: Get the artifacts of this run
+        uses: actions/download-artifact@v8
+        continue-on-error: true
+        with:
+          name: binary-tools
+          path: in
+
+      - name: Write the FFmpeg version and build options
+        continue-on-error: true
+        env:
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          mkdir -p out ff
+          ARCHIVE=in/ffmpeg-linux-x86_64.tar.gz
+          if [ ! -f "$ARCHIVE" ]; then
+            echo "→ FFmpeg was not rebuilt in this run; using the one in the public 'latest' release"
+            curl -fL --retry 3 -o ff/ffmpeg.tar.gz "https://github.com/${REPO}/releases/download/latest/ffmpeg-linux-x86_64.tar.gz"
+            ARCHIVE=ff/ffmpeg.tar.gz
+          fi
+          tar -xzf "$ARCHIVE" -C ff ffmpeg
+          ./ff/ffmpeg -hide_banner -version > out/ffmpeg-options.txt
+          echo "✓ recorded FFmpeg version and configuration"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ffmpeg-options
+          path: out/
+          retention-days: 1
+          if-no-files-found: warn
+
+  # =====================================================================
   # Job 2b: iamfdec (IAMF reference decoder) built from source (issue #32)
   # DISABLED and UNTESTED: it runs only if the repository variable
   # ENABLE_IAMFDEC_BUILD is set to "yes" (it is not set). Keep it unset until ALL of these
@@ -1405,7 +1457,10 @@ jobs:
   #      workflow cannot read, and publishing it is the owner's decision.
   #   2. The build below has been run once on a hosted macOS runner and
   #      its checks pass.
-  #   3. The job is added to upload-release `needs`, "iamfdec" is added to
+  #   3. The job is added to upload-release `needs` AND the flatten step there
+  #      is told to take its artifact (upload-release only publishes the
+  #      binary-tools and python-tools-* artifacts, so nothing from this job
+  #      is published until that is done), "iamfdec" is added to
   #      check-versions, and tool-notices.json already lists it.
   # Never builds AAC code:
   # Fraunhofer FDK AAC / xHE-AAC is never hosted here.
@@ -1413,6 +1468,8 @@ jobs:
   build-iamfdec:
     if: ${{ vars.ENABLE_IAMFDEC_BUILD == 'yes' }}
     runs-on: macos-14
+    permissions:
+      contents: read
     env:
       LIBIAMF_TAG: v2.0.1
       LIBIAMF_COMMIT: 63cafdd9b2d7bdba08cfeec2f008718198d7362e
@@ -1424,6 +1481,8 @@ jobs:
       MIN_MACOS: "13.0"
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Require our replacement routine
         run: |
@@ -1505,7 +1564,7 @@ jobs:
   # assets from the previous 'latest' release to ensure complete releases.
   # =====================================================================
   upload-release:
-    needs: [check-versions, download-binaries, build-python-tools]
+    needs: [check-versions, download-binaries, build-python-tools, ffmpeg-build-options]
     runs-on: ubuntu-latest
     # Only upload on push/schedule/dispatch (not PRs), and only if something changed
     if: >-
@@ -1516,7 +1575,10 @@ jobs:
       (needs.build-python-tools.result == 'success' || needs.build-python-tools.result == 'skipped') &&
       (needs.download-binaries.result == 'success' || needs.build-python-tools.result == 'success')
     steps:
+      # No stored credentials: the two steps that push pass the token for that one push.
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       # On scheduled partial rebuilds, carry forward unchanged assets
       - name: Carry forward assets from previous release
@@ -1543,7 +1605,9 @@ jobs:
         run: |
           mkdir -p staging
           # New artifacts overwrite carried-forward ones
-          find all-assets -type f \( -name "*.tar.gz" -o -name "*.zip" -o -name "*.exe" -o -name "*.sha256" \) \
+          # Only the two artifact families that are meant to be published.
+          find all-assets -type f \( -path 'all-assets/binary-tools/*' -o -path 'all-assets/python-tools-*/*' \) \
+            \( -name "*.tar.gz" -o -name "*.zip" -o -name "*.exe" -o -name "*.sha256" \) \
             -exec cp {} staging/ \; 2>/dev/null || true
           # Remove the updated-versions artifact if it landed here
           rm -f staging/versions-new.json
@@ -1557,19 +1621,6 @@ jobs:
       # carried-forward tools) so apps can copy them into their Credits page.
       # The check below fails the workflow before anything is released if a
       # hosted tool has no notice.
-      - name: Record FFmpeg build options for its notice
-        continue-on-error: true
-        run: |
-          set -euo pipefail
-          mkdir -p work/ffmpeg-opts
-          if [ -f staging/ffmpeg-linux-x86_64.tar.gz ]; then
-            tar -xzf staging/ffmpeg-linux-x86_64.tar.gz -C work/ffmpeg-opts ffmpeg
-            ./work/ffmpeg-opts/ffmpeg -hide_banner -version > work/ffmpeg-options.txt || true
-            echo "→ recorded FFmpeg version and configuration (Linux x86_64 build)"
-          else
-            echo "⚠ no Linux x86_64 FFmpeg asset — notice will say build options are unavailable"
-          fi
-
       - name: Write licence notices and check every hosted tool has one
         run: |
           set -euo pipefail
@@ -1578,7 +1629,9 @@ jobs:
             VERSIONS_FILE=all-assets/updated-versions/versions-new.json
           fi
           python3 scripts/make_notices.py staging --root . --versions "$VERSIONS_FILE" \
-            --build-options ffmpeg=work/ffmpeg-options.txt
+            --build-options ffmpeg=all-assets/ffmpeg-options/ffmpeg-options.txt \
+            --build-options ffprobe=all-assets/ffmpeg-options/ffmpeg-options.txt \
+            --build-options ffplay=all-assets/ffmpeg-options/ffmpeg-options.txt
           python3 scripts/make_notices.py staging --check
           echo "✓ every hosted tool has a NOTICE file"
 
@@ -1647,7 +1700,11 @@ jobs:
 
           # Delete old 'latest' release and tag if they exist
           gh release delete latest --repo "${{ github.repository }}" --yes 2>/dev/null || true
-          git push --delete origin latest 2>/dev/null || true
+          # The checkout keeps no credentials, so pass the token for this push only.
+          AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" \
+            push --delete origin latest 2>/dev/null || true
 
           # Re-create 'latest' tag with same assets (for stable download URLs)
           # NOT marked as --latest so the date-stamped release stays featured
@@ -1682,7 +1739,9 @@ jobs:
             echo "→ versions.json unchanged"
           else
             git commit -m "ci: update versions.json [skip ci]"
-            git push
+            AUTH=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+            echo "::add-mask::$AUTH"
+            git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push
             echo "✓ versions.json committed and pushed"
           fi
 

@@ -1,16 +1,15 @@
 {
-  "_note": "One entry per hosted tool, keyed by the asset tool id. scripts/make_notices.py turns each entry into a NOTICE-<id>.txt file in the release. licence_urls are tried in order; an empty list means upstream publishes no licence text and the notice says so. Add an entry here before a new tool is hosted: the workflow fails if a hosted tool has none. Fraunhofer FDK AAC and xHE-AAC encoders are never hosted here.",
+  "_note": "One entry per hosted tool, keyed by the asset tool id. scripts/make_notices.py turns each entry into a NOTICE-<id>.txt file in the release. licence_urls are tried in order; an empty list means upstream publishes no licence text and the notice says so. Add an entry here before a new tool is hosted: the workflow fails if a hosted tool has none. Fraunhofer FDK AAC and xHE-AAC encoders are never hosted here. A {version} in a licence URL is replaced by the version recorded in versions.json so the text matches the packaged release; the first URL that downloads is used.",
   "tools": {
     "ffmpeg": {
       "name": "FFmpeg",
       "upstream_url": "https://ffmpeg.org/",
-      "licence_name": "GPL v2 or later (these builds are GPL builds)",
+      "licence_name": "GPL v3 (the builds use --enable-gpl --enable-version3)",
       "licence_urls": [
-        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3",
-        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv2"
+        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3"
       ],
       "version_key": "ffmpeg",
-      "note": "Built by BtbN (Linux, Windows), osxexperts.net (macOS arm64) and evermeet.cx (macOS x86_64); see the build options below.",
+      "note": "Linux and Windows builds are by BtbN; macOS builds are by osxexperts.net (arm64) and evermeet.cx (x86_64). The build options below are those of the Linux x86_64 build; the other builds may differ.",
       "source_url": "https://ffmpeg.org/download.html#releases",
       "needs_build_options": true
     },
@@ -19,6 +18,7 @@
       "upstream_url": "https://github.com/yt-dlp/yt-dlp",
       "licence_name": "The Unlicense",
       "licence_urls": [
+        "https://raw.githubusercontent.com/yt-dlp/yt-dlp/{version}/LICENSE",
         "https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/LICENSE"
       ],
       "version_key": "yt-dlp"
@@ -48,6 +48,7 @@
       "upstream_url": "https://github.com/nilaoda/N_m3u8DL-RE",
       "licence_name": "MIT",
       "licence_urls": [
+        "https://raw.githubusercontent.com/nilaoda/N_m3u8DL-RE/{version}/LICENSE",
         "https://raw.githubusercontent.com/nilaoda/N_m3u8DL-RE/main/LICENSE"
       ],
       "version_key": "nm3u8dlre"
@@ -57,6 +58,7 @@
       "upstream_url": "https://github.com/aria2/aria2",
       "licence_name": "GPL v2",
       "licence_urls": [
+        "https://raw.githubusercontent.com/aria2/aria2/{version}/COPYING",
         "https://raw.githubusercontent.com/aria2/aria2/master/COPYING"
       ],
       "version_key": "aria2c",
@@ -65,8 +67,9 @@
     "fpcalc": {
       "name": "fpcalc (Chromaprint)",
       "upstream_url": "https://github.com/acoustid/chromaprint",
-      "licence_name": "Chromaprint's own code is MIT; parts taken from FFmpeg are LGPL v2.1 or later (see the text)",
+      "licence_name": "LGPL v2.1 (the combined work, as upstream states; Chromaprint's own code is MIT)",
       "licence_urls": [
+        "https://raw.githubusercontent.com/acoustid/chromaprint/{version}/LICENSE.md",
         "https://raw.githubusercontent.com/acoustid/chromaprint/master/LICENSE.md"
       ],
       "version_key": "fpcalc",
@@ -77,6 +80,7 @@
       "upstream_url": "https://github.com/get-iplayer/get_iplayer",
       "licence_name": "GPL v3",
       "licence_urls": [
+        "https://raw.githubusercontent.com/get-iplayer/get_iplayer/{version}/LICENSE.txt",
         "https://raw.githubusercontent.com/get-iplayer/get_iplayer/master/LICENSE.txt"
       ],
       "version_key": "get_iplayer",
@@ -87,6 +91,7 @@
       "upstream_url": "https://github.com/glomatico/votify",
       "licence_name": "MIT",
       "licence_urls": [
+        "https://raw.githubusercontent.com/glomatico/votify/{version}/LICENSE",
         "https://raw.githubusercontent.com/glomatico/votify/main/LICENSE"
       ],
       "version_key": "votify"
@@ -104,6 +109,7 @@
       "upstream_url": "https://github.com/glomatico/gamdl",
       "licence_name": "MIT",
       "licence_urls": [
+        "https://raw.githubusercontent.com/glomatico/gamdl/v{version}/LICENSE",
         "https://raw.githubusercontent.com/glomatico/gamdl/main/LICENSE"
       ],
       "version_key": "gamdl"
@@ -130,6 +136,7 @@
       "upstream_url": "https://mediaarea.net/en/MediaInfo",
       "licence_name": "BSD 2-Clause",
       "licence_urls": [
+        "https://raw.githubusercontent.com/MediaArea/MediaInfo/{version}/LICENSE",
         "https://raw.githubusercontent.com/MediaArea/MediaInfo/master/LICENSE"
       ],
       "version_key": "mediainfo",
@@ -161,6 +168,7 @@
       "upstream_url": "https://github.com/quietvoid/dovi_tool",
       "licence_name": "MIT",
       "licence_urls": [
+        "https://raw.githubusercontent.com/quietvoid/dovi_tool/{version}/LICENSE",
         "https://raw.githubusercontent.com/quietvoid/dovi_tool/main/LICENSE"
       ],
       "version_key": "dovi_tool"
@@ -170,6 +178,7 @@
       "upstream_url": "https://github.com/quietvoid/hdr10plus_tool",
       "licence_name": "MIT",
       "licence_urls": [
+        "https://raw.githubusercontent.com/quietvoid/hdr10plus_tool/{version}/LICENSE",
         "https://raw.githubusercontent.com/quietvoid/hdr10plus_tool/main/LICENSE"
       ],
       "version_key": "hdr10plus_tool"
@@ -184,6 +193,30 @@
       "version_key": "iamfdec",
       "source_url": "https://github.com/AOMediaCodec/libiamf",
       "note": "NOT HOSTED YET: the build is switched off (issue #32). Built without AAC code and without the headphone renderer. The AOM patent grant (PATENTS file in the libiamf repository) also applies."
+    },
+    "ffprobe": {
+      "name": "ffprobe (part of FFmpeg)",
+      "upstream_url": "https://ffmpeg.org/",
+      "licence_name": "GPL v3 (the builds use --enable-gpl --enable-version3)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3"
+      ],
+      "version_key": "ffmpeg",
+      "note": "Only the macOS builds are hosted (osxexperts.net for arm64, evermeet.cx for x86_64). The build options below are those of the Linux x86_64 FFmpeg build; the macOS builds may differ.",
+      "source_url": "https://ffmpeg.org/download.html#releases",
+      "needs_build_options": true
+    },
+    "ffplay": {
+      "name": "ffplay (part of FFmpeg)",
+      "upstream_url": "https://ffmpeg.org/",
+      "licence_name": "GPL v3 (the builds use --enable-gpl --enable-version3)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3"
+      ],
+      "version_key": "ffmpeg",
+      "note": "Only the macOS builds are hosted (osxexperts.net for arm64, evermeet.cx for x86_64). The build options below are those of the Linux x86_64 FFmpeg build; the macOS builds may differ.",
+      "source_url": "https://ffmpeg.org/download.html#releases",
+      "needs_build_options": true
     }
   }
 }
