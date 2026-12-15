@@ -444,12 +444,31 @@ jobs:
 
           # Discover the current osxexperts Apple-Silicon version token (e.g. "81")
           # so the arm64 URLs track upstream bumps automatically.
-          ARM_VER="$(curl -fsL -A "$UA" --retry 3 "https://www.osxexperts.net/" \
-            | grep -oE 'ffmpeg[0-9]+arm\.zip' | grep -oE '[0-9]+' | head -1)"
-          if [ -z "$ARM_VER" ]; then
-            echo "✗ could not determine osxexperts arm version" >&2; exit 1
+          # A failed lookup used to kill the job silently (curl in a pipeline
+          # under pipefail, -s hiding the reason). Now it is reported, and the
+          # arm64 builds fall back to martin-riedl.de (already used for x86_64).
+          mkdir -p work
+          ARM_VER=""
+          if PAGE="$(curl -fsSL -A "$UA" --retry 3 --max-time 60 "https://www.osxexperts.net/" 2>work/osx.err)"; then
+            ARM_VER="$(grep -oE 'ffmpeg[0-9]+arm\.zip' <<<"$PAGE" | grep -oE '[0-9]+' | head -1 || true)"
+          else
+            echo "⚠ osxexperts.net lookup failed: $(tr '\n' ' ' < work/osx.err)"
           fi
-          echo "→ osxexperts Apple-Silicon version token: ${ARM_VER}"
+          if [ -n "$ARM_VER" ]; then
+            echo "→ osxexperts Apple-Silicon version token: ${ARM_VER}"
+          else
+            echo "⚠ no osxexperts version token - using martin-riedl.de for arm64"
+          fi
+
+          # arm_urls <tool>: osxexperts first (when its version is known), then
+          # martin-riedl.de's arm64 build. package_macos checks the result is a
+          # real Mach-O arm64 binary, so a wrong URL can never ship.
+          arm_urls() {
+            ARM_URLS=("https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/$1.zip")
+            if [ -n "$ARM_VER" ]; then
+              ARM_URLS=("https://www.osxexperts.net/$1${ARM_VER}arm.zip" "${ARM_URLS[@]}")
+            fi
+          }
 
           # package_macos <tool> <arch> <url> [fallback-url ...]
           # Tries each URL in turn; the first that yields a Mach-O binary of the
@@ -488,7 +507,8 @@ jobs:
           # Required tools — a failure here fails the job (blocks the release).
           for tool in ffmpeg ffprobe; do
             # arm64 (Apple Silicon) — osxexperts.net static builds (real arm64)
-            package_macos "$tool" "aarch64" "https://www.osxexperts.net/${tool}${ARM_VER}arm.zip"
+            arm_urls "$tool"
+            package_macos "$tool" "aarch64" "${ARM_URLS[@]}"
             # x86_64 (Intel) — martin-riedl.de static release builds; evermeet.cx fallback
             package_macos "$tool" "x86_64" \
               "https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/${tool}.zip" \
@@ -497,7 +517,8 @@ jobs:
 
           # ffplay — optional (drives only the in-app preview). Best-effort: run
           # in a subshell so a failure can't trip `set -e` in the parent.
-          ( package_macos ffplay aarch64 "https://www.osxexperts.net/ffplay${ARM_VER}arm.zip" ) \
+          arm_urls ffplay
+          ( package_macos ffplay aarch64 "${ARM_URLS[@]}" ) \
             || echo "⚠ ffplay macOS arm64 unavailable (optional) — skipped"
           ( package_macos ffplay x86_64 \
               "https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/ffplay.zip" \

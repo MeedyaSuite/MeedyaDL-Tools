@@ -3,19 +3,80 @@
 **Read this first in any new session.** Then read
 [`STANDING_RULES.md`](STANDING_RULES.md) and [`CLAUDE.md`](CLAUDE.md).
 
-Last updated: 2026-10-26 (MKVToolNix Linux + macOS fixes consolidated)
+Last updated: 2026-12-14 (security and code checking added)
 
 ---
 
-## Current task — consolidated MKVToolNix Linux + macOS PR
+## Latest change — automated security and code checking (2026-12-14)
+
+- Owner asked for Dependabot, CodeQL and any free GitHub checks, covering
+  `alpha`, `beta` and `release-candidate` as well as `main`, modelled on
+  MeedyaDL and iHymns. Added on branch `claude/kind-goodall-ygobby`:
+  `.github/dependabot.yml` (4 entries), `codeql.yml`, `dependency-review.yml`,
+  `dependabot-auto-merge.yml`, `forward-port-security.yml`, `lint-markdown.yml`
+  (+ `.markdownlint-cli2.jsonc`), `SECURITY.md`, `docs/SECURITY_SETUP.md`.
+  Owner said yes to the PR; it is PR to `alpha` with the `update-tools` label.
+  NetPLAYERapp and Go2My.Link (private) use Dependabot + actionlint + language
+  linters only, no CodeQL: markdown lint was the one check we lacked.
+- **Repo settings could NOT be changed from here**: the proxy returns 403 for
+  every settings write. The owner must switch on Dependabot alerts + security
+  updates, secret scanning + push protection, private vulnerability reporting
+  and "Allow GitHub Actions to create and approve pull requests"
+  (`docs/SECURITY_SETUP.md` section 2). Task 10 below.
+- `beta` and `release-candidate` do not exist on the remote yet; the config
+  already names them and skips them until they do.
+- Dependabot reads its config only from `main`, so nothing is live until
+  `alpha` is merged to `main`. The new workflows have never run: check the PR's
+  CodeQL, Dependency Review and Lint Workflows runs by reading the logs.
+- 2026-12-14: owner started a 30-day GitHub Advanced Security trial. Still
+  could not be activated from here (settings writes blocked; org endpoints
+  blocked). Dependabot alerts API now answers (0 alerts); secret scanning shows
+  disabled; dependency graph still off (Dependency Review 403). A grep of all
+  294 commits for tokens/keys found nothing (stopgap, not a replacement).
+- 2026-12-15: **the repo was renamed to `MeedyaSuite/MeedyaSuite-tools`** (old
+  `MeedyaDL-Tools` redirects, but the API proxy rejects the redirect). Sessions
+  must attach the new name (`add_repo`, push) and re-subscribe to PR #31; the
+  local `origin` was switched to the new URL. Docs still say MeedyaDL-Tools.
+- 2026-12-15: FFmpeg macOS step fixed (osxexperts lookup no longer fatal and
+  silent; arm64 falls back to martin-riedl.de). Needs a CI run to confirm.
+- Unverified until the first Dependabot PR: that Populate Tools runs on a
+  Dependabot PR with a read-only token, and that auto-merge merges it.
+
+- 2026-12-14: new standing rule 13 (owner): all dependency/security updates
+  for one target branch go in ONE PR, to avoid merge races. Applied in
+  `dependabot.yml` (group `*`, limit 1 per branch, grouped security updates on
+  main) and `forward-port-security.yml` (one rolling PR per branch). Device
+  level text is in `.claude/DEVICE_LEVEL_RULES.md`, **not installed anywhere
+  yet**. That file had been missing since the model/effort rule: `.gitignore`
+  excluded it, so commit `21a4307` never contained it (fixed now).
+
+## Earlier change — model tier + effort standing rule (2026-11-18)
+
+- Owner asked for a new standing rule: **gather** with Sonnet/Haiku at Medium
+  effort, **plan and analyse** with Opus at High, **implement** with
+  Sonnet/Haiku at Medium. It is in `STANDING_RULES.md` rule 3 (a phase table),
+  written by *tier, not name* so Codex, Ollama, Kimi, Grok, Gemini and other
+  tools can follow it. Pointers added in root `AGENTS.md`, `.OpenAI/AGENTS.md`
+  and `.claude/CLAUDE.md`.
+- **Device level is NOT done and cannot be done from a cloud session** (no
+  computer attached; a home-folder config isn't reachable). Paste-ready text and
+  the list of target files is in `DEVICE_LEVEL_RULES.md` — the owner pastes it
+  into each tool's global instructions (task 6 below).
+- Rule 3 still says Opus *may* implement when the plan calls the build complex
+  (kept from the old wording). Owner to say if that exception should go.
+- Work is on branch `claude/kind-goodall-ygobby`, restarted from `alpha`
+  (`b48141d`) after PR #30 merged. No PR opened yet (rule 11: one PR, opened
+  when the owner asks).
+
+## Previous task — consolidated MKVToolNix Linux + macOS PR (merged)
 
 - **Branch:** `claude/kind-goodall-ygobby`, targeting `alpha` through **one**
   PR with the `update-tools` label. On 2026-10-26 the owner asked for PR #28
   (macOS, branch `claude/great-galileo-116la9`) and PR #29 (Linux, this
   branch) to be merged into a single PR to avoid merge races; both were closed
   in favour of the consolidated PR and #28's branch was deleted (its commit
-  `2e028d5` is merged into this branch). Plan: get every check green, merge
-  into `alpha`, then watch the Actions runs that follow.
+  `2e028d5` is merged into this branch). **Merged into `alpha` on 2026-10-26
+  (`b48141d`)**; the only run it started was Lint Workflows, which passed.
 - **Conflict resolution:** the Linux AppImage step keeps this branch's version
   (it already fails loudly); the macOS job, Windows `::warning::`, and
   `upload-release` wiring come from #28; docs merged by hand (DEV_Status now
@@ -81,6 +142,7 @@ Last updated: 2026-10-26 (MKVToolNix Linux + macOS fixes consolidated)
   DEV_Status updated).
 
 ## Background
+
 - **`alpha` branch:** created from `main` on 2026-10-26 (it did not exist
   before). Pushes to `alpha` do **not** cut a release — only pushes to `main`
   do. Getting the work released means a later `alpha` → `main` merge.
@@ -157,9 +219,11 @@ Last updated: 2026-10-26 (MKVToolNix Linux + macOS fixes consolidated)
 | 3 | GPL disc tools: cdrdao, cdparanoia, wodim (Linux), one at a time, each confirmed on CI | ⏳ Not started |
 | 4 | GPL disc tools: macOS builds (reuse the `build-tracing-tools` macOS pattern) | ⏳ Not started |
 | 5 | Thorough documentation pass (CHANGELOG history still says "monthly schedule") | ⏳ Not started |
-| 6 | Device-wide AI fallback rule on the owner's own machines (`~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`) | ❓ Owner to do locally |
+| 6 | Device-wide rules on the owner's own machines: the AI fallback rule (12) and the model/effort rule (3) — paste-ready text for the second is in `DEVICE_LEVEL_RULES.md` | ❓ Owner to do locally |
 | 7 | MKVToolNix Linux asset: bundle libraries + launchers, clean-unpack smoke test (was PR #29) | ✅ Passed on CI (run 40334308316); now in the consolidated PR |
-| 8 | Consolidated PR #30 (#28 + #29) → green → merge to `alpha` → watch post-merge Actions | ⏳ CI green; merging |
+| 8 | Consolidated PR #30 (#28 + #29) → green → merge to `alpha` → watch post-merge Actions | ✅ Merged `b48141d`; Lint passed. Release needs `alpha` → `main` |
+| 9 | Model tier + effort standing rule, repo level | ✅ Done on branch `claude/kind-goodall-ygobby` (not yet in a PR) |
+| 10 | Security and code checking: files added on the branch; owner to switch on the repo settings in `docs/SECURITY_SETUP.md` section 2; then PR to `alpha`, watch the checks, merge to `main` and confirm Dependabot's first runs | ⏳ Files done, owner settings pending, no PR yet |
 
 Open issues: #19 (publish SHA256SUMS — done on `main` by PR #20, could be
 closed), #17 (add rclone), #16 (MeedyaSuite org secrets), #8 (automatic
@@ -167,8 +231,8 @@ upstream version checking — largely done by the `check-versions` job).
 
 ## How to pick up in a fresh session
 
-1. `git fetch origin && git checkout claude/great-galileo-116la9 && git pull`
-   (or, once merged, start a new branch from `alpha`).
+1. `git fetch origin && git checkout claude/kind-goodall-ygobby && git pull`
+   (if that branch has been merged and deleted, start a new branch from `alpha`).
 2. Read this file, then `STANDING_RULES.md`, then `CLAUDE.md`.
 3. Carry on with the task queue from the first unfinished item.
 4. Keep this file updated as you go.

@@ -2,8 +2,10 @@
 
 > **Start here:** read [`HANDOFF.md`](HANDOFF.md) (current state of play) and
 > [`STANDING_RULES.md`](STANDING_RULES.md) (how we work — plain English, handoff
-> kept up to date, Opus to plan / Sonnet-Haiku to build, Codex review loop, one
-> working branch, AI-tool fallback). Both apply to every session.
+> kept up to date, Sonnet/Haiku (Medium) to gather, Opus (High) to plan,
+> Sonnet/Haiku (Medium) to build, Codex review loop, one working branch,
+> one grouped PR per target branch for dependency/security updates,
+> AI-tool fallback). Both apply to every session.
 
 ## Purpose
 
@@ -64,8 +66,11 @@ potrace, vtracer and ddrescue are compiled from source (for MeedyaConverter, DR-
 | `README.md` | Public docs with tool/platform matrix |
 | `DEV_Status.md` | Build status and known limitations |
 | `LICENSE.md` | MIT for repo + per-tool upstream licenses |
-| `.github/dependabot.yml` | GitHub Actions version updates (monthly) |
+| `.github/dependabot.yml` | GitHub Actions version updates (weekly, one entry per branch: alpha, beta, release-candidate, main) |
+| `.github/workflows/codeql.yml`, `dependency-review.yml`, `dependabot-auto-merge.yml`, `forward-port-security.yml` | Code scanning, PR dependency review, Dependabot auto-merge, security-fix forward-port |
+| `SECURITY.md`, `docs/SECURITY_SETUP.md` | Security policy and the owner's step-by-step setup guide |
 | `.claude/settings.json` | Project Claude Code settings (enables the `dev-team` plugin) |
 | `.claude/HANDOFF.md` | Current state of play — update as you go |
 | `.claude/STANDING_RULES.md` | Standing rules for all AI tools |
+| `.claude/DEVICE_LEVEL_RULES.md` | Paste-ready text for the owner's device-wide AI instructions |
 | `.OpenAI/AGENTS.md` | Codex/OpenAI context (points to the same rules) |

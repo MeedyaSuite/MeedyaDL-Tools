@@ -1,0 +1,56 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# Markdown lint
+# =============
+#
+# Runs markdownlint-cli2 over every .md file, using .markdownlint-cli2.jsonc.
+# Same check NetPLAYERapp runs (there as `lint-markdown`). It enforces the
+# structural rules that keep Markdown rendering reliably (blank lines around
+# headings, lists and tables, heading levels); style rules such as line length
+# are switched off in the config.
+#
+# Runs only when a Markdown file or the lint config changes, so it costs no CI
+# minutes on other pushes. Fix findings locally with:
+#   npx markdownlint-cli2@0.22.1 --fix
+#
+# The check name GitHub records is the job's `name:` below ("lint-markdown").
+# Use exactly that when adding it as a required check in a ruleset.
+
+name: Lint Markdown
+
+on:
+  push:
+    branches: [main, alpha, beta, release-candidate]
+    paths:
+      - '**/*.md'
+      - '.markdownlint-cli2.jsonc'
+      - '.github/workflows/lint-markdown.yml'
+  pull_request:
+    branches: [main, alpha, beta, release-candidate]
+    paths:
+      - '**/*.md'
+      - '.markdownlint-cli2.jsonc'
+      - '.github/workflows/lint-markdown.yml'
+  workflow_dispatch:
+
+# Least-privilege: this job only reads the checked-out tree.
+permissions:
+  contents: read
+
+concurrency:
+  group: lint-markdown-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint-markdown:
+    name: lint-markdown
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Run markdownlint
+        # Exact version so the rule set cannot change under us; bump on purpose.
+        run: npx --yes markdownlint-cli2@0.22.1

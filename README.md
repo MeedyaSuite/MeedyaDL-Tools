@@ -119,6 +119,15 @@ The **Populate Tools** workflow automatically:
 5. Creates a date-stamped release and updates the `latest` tag
 6. Commits updated `versions.json` back to the repository
 
+### Security and dependency checking
+
+GitHub Actions versions are kept current by Dependabot, workflows are scanned
+by CodeQL, and pull requests get a dependency review, on `main`, `alpha`,
+`beta` and `release-candidate`. Mirrored tools are kept current by the daily
+version check above. See [SECURITY.md](SECURITY.md) to report a vulnerability
+and [docs/SECURITY_SETUP.md](docs/SECURITY_SETUP.md) for how it all works and
+the GitHub settings an owner must switch on.
+
 ### Triggers
 
 | Trigger | How | When to use |

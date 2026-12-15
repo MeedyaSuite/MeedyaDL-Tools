@@ -35,6 +35,7 @@ npm-debug.log*
 # === AI ===
 .claude/*
 !.claude/CLAUDE.md
+!.claude/DEVICE_LEVEL_RULES.md
 !.claude/HANDOFF.md
 !.claude/STANDING_RULES.md
 !.claude/settings.json

@@ -1,0 +1,27 @@
+// markdownlint-cli2 configuration for MeedyaDL-Tools.
+// Docs: https://github.com/DavidAnson/markdownlint-cli2#configuration
+//
+// Same approach as NetPLAYERapp: enforce structure that makes Markdown render
+// reliably (heading levels, blank lines around blocks, table formatting), but
+// relax rules that only constrain writing style.
+{
+  "globs": ["**/*.md"],
+
+  // Third-party text we do not maintain.
+  "ignores": ["**/node_modules/**"],
+
+  "config": {
+    "default": true,
+
+    // Long lines are deliberate: tables and prose flow naturally.
+    "MD013": false,
+    // Repeated headings such as "Added" / "Fixed" in the CHANGELOG.
+    "MD024": false,
+    // Inline HTML is allowed (<details>, <kbd>, ...).
+    "MD033": false,
+    // **Bold:** lead-in labels are used on purpose.
+    "MD036": false,
+    // Not every file starts with an h1.
+    "MD041": false
+  }
+}

@@ -1,0 +1,40 @@
+# Copyright (c) 2026 MeedyaSuite
+# Licensed under the MIT License. See LICENSE.md in the project root.
+#
+# Dependency Review
+# =================
+#
+# On every pull request, compares the dependencies the PR adds or changes
+# (here: GitHub Actions referenced by workflow files) against GitHub's
+# advisory database and fails the check if a known-vulnerable version is
+# introduced. Free for public repos; needs the dependency graph, which is on
+# by default for public repositories.
+
+name: Dependency Review
+
+on:
+  pull_request:
+    branches: [main, alpha, beta, release-candidate]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: moderate
+          # Dependabot PRs get a read-only token, so never try to comment.
+          comment-summary-in-pr: never
