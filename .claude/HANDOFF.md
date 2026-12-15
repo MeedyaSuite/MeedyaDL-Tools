@@ -33,6 +33,12 @@ Last updated: 2026-12-14 (security and code checking added)
   blocked). Dependabot alerts API now answers (0 alerts); secret scanning shows
   disabled; dependency graph still off (Dependency Review 403). A grep of all
   294 commits for tokens/keys found nothing (stopgap, not a replacement).
+- 2026-12-15: **the repo was renamed to `MeedyaSuite/MeedyaSuite-tools`** (old
+  `MeedyaDL-Tools` redirects, but the API proxy rejects the redirect). Sessions
+  must attach the new name (`add_repo`, push) and re-subscribe to PR #31; the
+  local `origin` was switched to the new URL. Docs still say MeedyaDL-Tools.
+- 2026-12-15: FFmpeg macOS step fixed (osxexperts lookup no longer fatal and
+  silent; arm64 falls back to martin-riedl.de). Needs a CI run to confirm.
 - Unverified until the first Dependabot PR: that Populate Tools runs on a
   Dependabot PR with a read-only token, and that auto-merge merges it.
 
