@@ -7,7 +7,26 @@ Last updated: 2026-12-14 (security and code checking added)
 
 ---
 
-## Latest change — automated security and code checking (2026-12-14)
+## Latest status (2026-12-15): PR #31 merged into `alpha` (`08d45d1`)
+
+- Merged with all 17 checks green. Post-merge runs on `alpha` (Lint Workflows,
+  CodeQL, Lint Markdown) all passed. Populate Tools does not run on `alpha`.
+- Owner enabled the dependency graph, Dependabot alerts and Dependabot security
+  updates (0 open alerts). Secret scanning + push protection still read as
+  disabled via the API: owner to confirm (`docs/SECURITY_SETUP.md` 2.2).
+- The FFmpeg macOS step was failing because `www.osxexperts.net` no longer
+  resolves in DNS; arm64 builds now come from martin-riedl.de (verified arm64).
+  Consider removing the dead osxexperts code path.
+- **Nothing is live until `alpha` is merged into `main`** (Dependabot reads its
+  config from `main`; that merge also triggers the full Populate Tools build
+  and release). Not done: needs the owner's go-ahead.
+- Standing rules 3 (model/effort), 12 (fallback) and 13 (one PR per target
+  branch) are in `STANDING_RULES.md`; the device-level text in
+  `DEVICE_LEVEL_RULES.md` is still not installed on any machine (task 6).
+- The repo is now `MeedyaSuite/MeedyaSuite-tools`. Work branch restarted from
+  `alpha`; no open PR.
+
+## Earlier change — automated security and code checking (2026-12-14)
 
 - Owner asked for Dependabot, CodeQL and any free GitHub checks, covering
   `alpha`, `beta` and `release-candidate` as well as `main`, modelled on
@@ -223,7 +242,7 @@ Last updated: 2026-12-14 (security and code checking added)
 | 7 | MKVToolNix Linux asset: bundle libraries + launchers, clean-unpack smoke test (was PR #29) | ✅ Passed on CI (run 40334308316); now in the consolidated PR |
 | 8 | Consolidated PR #30 (#28 + #29) → green → merge to `alpha` → watch post-merge Actions | ✅ Merged `b48141d`; Lint passed. Release needs `alpha` → `main` |
 | 9 | Model tier + effort standing rule, repo level | ✅ Done on branch `claude/kind-goodall-ygobby` (not yet in a PR) |
-| 10 | Security and code checking: files added on the branch; owner to switch on the repo settings in `docs/SECURITY_SETUP.md` section 2; then PR to `alpha`, watch the checks, merge to `main` and confirm Dependabot's first runs | ⏳ Files done, owner settings pending, no PR yet |
+| 10 | Security and code checking: merged to `alpha` (PR #31); owner enabled graph/alerts; still to do: secret scanning + push protection, merge `alpha` to `main`, confirm Dependabot's first runs | ⏳ Merged to `alpha`; `main` merge pending |
 
 Open issues: #19 (publish SHA256SUMS — done on `main` by PR #20, could be
 closed), #17 (add rclone), #16 (MeedyaSuite org secrets), #8 (automatic
