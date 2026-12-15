@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **Licence notices** (issue #35): every release holds `NOTICE-<tool>.txt` for each hosted tool and a `NOTICES.json` index; the workflow fails if one is missing
+- **dovi_tool and hdr10plus_tool hosted** (issue #32): checksum-verified upstream builds for Linux, Windows and a universal macOS build
+- **iamfdec build job** added but switched off and untested; it needs our replacement routine published here first
 - **Weekly upstream check** (issue #33): one grouped pull request for all new upstream tool versions, with changelog links; dovi_tool and hdr10plus_tool tracked for version awareness
 - **Only yt-dlp publishes automatically** (D-426): the daily run no longer rebuilds other tools; they publish after the weekly pull request is merged or on a manual run
 - **Dependabot grouping**: version and security updates each arrive as one pull request

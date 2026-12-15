@@ -1,0 +1,189 @@
+{
+  "_note": "One entry per hosted tool, keyed by the asset tool id. scripts/make_notices.py turns each entry into a NOTICE-<id>.txt file in the release. licence_urls are tried in order; an empty list means upstream publishes no licence text and the notice says so. Add an entry here before a new tool is hosted: the workflow fails if a hosted tool has none. Fraunhofer FDK AAC and xHE-AAC encoders are never hosted here.",
+  "tools": {
+    "ffmpeg": {
+      "name": "FFmpeg",
+      "upstream_url": "https://ffmpeg.org/",
+      "licence_name": "GPL v2 or later (these builds are GPL builds)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv3",
+        "https://raw.githubusercontent.com/FFmpeg/FFmpeg/master/COPYING.GPLv2"
+      ],
+      "version_key": "ffmpeg",
+      "note": "Built by BtbN (Linux, Windows), osxexperts.net (macOS arm64) and evermeet.cx (macOS x86_64); see the build options below.",
+      "source_url": "https://ffmpeg.org/download.html#releases",
+      "needs_build_options": true
+    },
+    "yt-dlp": {
+      "name": "yt-dlp",
+      "upstream_url": "https://github.com/yt-dlp/yt-dlp",
+      "licence_name": "The Unlicense",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/yt-dlp/yt-dlp/master/LICENSE"
+      ],
+      "version_key": "yt-dlp"
+    },
+    "mp4decrypt": {
+      "name": "mp4decrypt (Bento4)",
+      "upstream_url": "https://www.bok.net/Bento4/",
+      "licence_name": "GPL v2 (Bento4 is also sold under a commercial licence)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/axiomatic-systems/Bento4/master/Documents/LICENSE.txt"
+      ],
+      "version_key": "mp4decrypt",
+      "source_url": "https://github.com/axiomatic-systems/Bento4"
+    },
+    "mp4box": {
+      "name": "MP4Box (GPAC)",
+      "upstream_url": "https://gpac.io/",
+      "licence_name": "LGPL v2.1",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/gpac/gpac/master/COPYING"
+      ],
+      "note": "Nightly build, so no stable version number is recorded.",
+      "source_url": "https://github.com/gpac/gpac"
+    },
+    "nm3u8dlre": {
+      "name": "N_m3u8DL-RE",
+      "upstream_url": "https://github.com/nilaoda/N_m3u8DL-RE",
+      "licence_name": "MIT",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/nilaoda/N_m3u8DL-RE/main/LICENSE"
+      ],
+      "version_key": "nm3u8dlre"
+    },
+    "aria2c": {
+      "name": "aria2c (aria2)",
+      "upstream_url": "https://github.com/aria2/aria2",
+      "licence_name": "GPL v2",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/aria2/aria2/master/COPYING"
+      ],
+      "version_key": "aria2c",
+      "source_url": "https://github.com/aria2/aria2"
+    },
+    "fpcalc": {
+      "name": "fpcalc (Chromaprint)",
+      "upstream_url": "https://github.com/acoustid/chromaprint",
+      "licence_name": "Chromaprint's own code is MIT; parts taken from FFmpeg are LGPL v2.1 or later (see the text)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/acoustid/chromaprint/master/LICENSE.md"
+      ],
+      "version_key": "fpcalc",
+      "source_url": "https://github.com/acoustid/chromaprint"
+    },
+    "get_iplayer": {
+      "name": "get_iplayer",
+      "upstream_url": "https://github.com/get-iplayer/get_iplayer",
+      "licence_name": "GPL v3",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/get-iplayer/get_iplayer/master/LICENSE.txt"
+      ],
+      "version_key": "get_iplayer",
+      "source_url": "https://github.com/get-iplayer/get_iplayer"
+    },
+    "votify": {
+      "name": "Votify",
+      "upstream_url": "https://github.com/glomatico/votify",
+      "licence_name": "MIT",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/glomatico/votify/main/LICENSE"
+      ],
+      "version_key": "votify"
+    },
+    "gytmdl": {
+      "name": "gytmdl",
+      "upstream_url": "https://github.com/glomatico/gytmdl",
+      "licence_name": "No licence published upstream",
+      "licence_urls": [],
+      "version_key": "gytmdl",
+      "note": "Upstream has no licence file and its PyPI entry names none. Check the right to redistribute before relying on this tool."
+    },
+    "gamdl": {
+      "name": "gamdl",
+      "upstream_url": "https://github.com/glomatico/gamdl",
+      "licence_name": "MIT",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/glomatico/gamdl/main/LICENSE"
+      ],
+      "version_key": "gamdl"
+    },
+    "amdecrypt": {
+      "name": "AMdecrypt",
+      "upstream_url": "https://github.com/glomatico/amdecrypt",
+      "licence_name": "No licence published upstream",
+      "licence_urls": [],
+      "version_key": "amdecrypt",
+      "note": "Upstream has no licence file. Check the right to redistribute before relying on this tool."
+    },
+    "wrapper": {
+      "name": "Wrapper",
+      "upstream_url": "https://github.com/WorldObservationLog/wrapper",
+      "licence_name": "MIT (as shown by the project's own repository)",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/SyngUp/wrapper/lite/LICENSE"
+      ],
+      "version_key": "wrapper"
+    },
+    "mediainfo": {
+      "name": "MediaInfo",
+      "upstream_url": "https://mediaarea.net/en/MediaInfo",
+      "licence_name": "BSD 2-Clause",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/MediaArea/MediaInfo/master/LICENSE"
+      ],
+      "version_key": "mediainfo",
+      "source_url": "https://github.com/MediaArea/MediaInfo"
+    },
+    "ofscraper": {
+      "name": "OF-Scraper",
+      "upstream_url": "https://github.com/datawhores/OF-Scraper",
+      "licence_name": "GPL v3",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/datawhores/OF-Scraper/main/LICENSE"
+      ],
+      "version_key": "ofscraper",
+      "source_url": "https://github.com/datawhores/OF-Scraper"
+    },
+    "mkvtoolnix": {
+      "name": "MKVToolNix",
+      "upstream_url": "https://mkvtoolnix.download/",
+      "licence_name": "GPL v2",
+      "licence_urls": [
+        "https://www.gnu.org/licenses/old-licenses/gpl-2.0.txt"
+      ],
+      "version_key": "mkvtoolnix",
+      "note": "The licence text is the standard GNU GPL v2 text; the project's own gitlab.com copy cannot be fetched by scripts.",
+      "source_url": "https://mkvtoolnix.download/sources/"
+    },
+    "dovi_tool": {
+      "name": "dovi_tool",
+      "upstream_url": "https://github.com/quietvoid/dovi_tool",
+      "licence_name": "MIT",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/quietvoid/dovi_tool/main/LICENSE"
+      ],
+      "version_key": "dovi_tool"
+    },
+    "hdr10plus_tool": {
+      "name": "hdr10plus_tool",
+      "upstream_url": "https://github.com/quietvoid/hdr10plus_tool",
+      "licence_name": "MIT",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/quietvoid/hdr10plus_tool/main/LICENSE"
+      ],
+      "version_key": "hdr10plus_tool"
+    },
+    "iamfdec": {
+      "name": "iamfdec (IAMF reference decoder, libiamf)",
+      "upstream_url": "https://github.com/AOMediaCodec/libiamf",
+      "licence_name": "BSD 3-Clause Clear (libiamf); also contains Opus and FLAC (BSD 3-Clause style) and our own MIT-licensed replacement routine",
+      "licence_urls": [
+        "https://raw.githubusercontent.com/AOMediaCodec/libiamf/main/LICENSE"
+      ],
+      "version_key": "iamfdec",
+      "source_url": "https://github.com/AOMediaCodec/libiamf",
+      "note": "NOT HOSTED YET: the build is switched off (issue #32). Built without AAC code and without the headphone renderer. The AOM patent grant (PATENTS file in the libiamf repository) also applies."
+    }
+  }
+}

@@ -71,6 +71,8 @@ jobs:
       gamdl: ${{ steps.check.outputs.gamdl }}
       ofscraper: ${{ steps.check.outputs.ofscraper }}
       mkvtoolnix: ${{ steps.check.outputs.mkvtoolnix }}
+      dovi_tool: ${{ steps.check.outputs.dovi_tool }}
+      hdr10plus_tool: ${{ steps.check.outputs.hdr10plus_tool }}
     steps:
       - uses: actions/checkout@v7.0.1
 
@@ -85,7 +87,8 @@ jobs:
           if [ "${{ github.event_name }}" != "schedule" ]; then
             echo "force=true" >> "$GITHUB_OUTPUT"
             for tool in ffmpeg yt_dlp mp4decrypt mp4box nm3u8dlre aria2c fpcalc \
-                        get_iplayer mediainfo amdecrypt wrapper votify gytmdl gamdl ofscraper mkvtoolnix; do
+                        get_iplayer mediainfo amdecrypt wrapper votify gytmdl gamdl ofscraper mkvtoolnix \
+                        dovi_tool hdr10plus_tool; do
               echo "${tool}=true" >> "$GITHUB_OUTPUT"
             done
             echo "python_tools=true" >> "$GITHUB_OUTPUT"
@@ -153,7 +156,8 @@ jobs:
           check_github "yt_dlp" "yt-dlp/yt-dlp" "releases/latest" ".tag_name" "yt-dlp"
 
           for tool in ffmpeg mp4decrypt mp4box nm3u8dlre aria2c fpcalc get_iplayer \
-                      mediainfo amdecrypt wrapper mkvtoolnix votify gytmdl gamdl ofscraper; do
+                      mediainfo amdecrypt wrapper mkvtoolnix votify gytmdl gamdl ofscraper \
+                      dovi_tool hdr10plus_tool; do
             echo "${tool}=false" >> "$GITHUB_OUTPUT"
           done
           echo "→ all tools except yt-dlp: carried forward (D-426)"
@@ -223,7 +227,7 @@ jobs:
                   return ""
 
           # Start from the existing file so source-tracking entries that are
-          # never packaged here (dovi_tool, opus, fdk-aac, ...) are kept.
+          # never packaged here (opus, fdk-aac, ...) are kept.
           try:
               with open("versions.json") as f:
                   versions = json.load(f)
@@ -247,6 +251,8 @@ jobs:
           versions["gamdl"] = pypi_version("gamdl")
           versions["ofscraper"] = pypi_version("ofscraper")
           versions["mkvtoolnix"] = mkvtoolnix_version()
+          versions["dovi_tool"] = gh_api("repos/quietvoid/dovi_tool/releases/latest")
+          versions["hdr10plus_tool"] = gh_api("repos/quietvoid/hdr10plus_tool/releases/latest")
 
           # D-426: a scheduled run only publishes yt-dlp, so it may only
           # change the yt-dlp entry. The approved versions of every other
@@ -1191,6 +1197,32 @@ jobs:
           echo "✓ get_iplayer-windows-x86_64-setup.exe"
 
       # =============================================================
+      # dovi_tool and hdr10plus_tool (issue #32)
+      # Source: github.com/quietvoid (MIT). Upstream publishes ready-made
+      # programs for Linux (static), Windows and one universal macOS build.
+      # scripts/package_quietvoid.py checks each download against the
+      # SHA-256 upstream publishes and refuses it if there is none.
+      # =============================================================
+
+      - name: "dovi_tool: all platforms (checksum-verified)"
+        if: needs.check-versions.outputs.dovi_tool == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/package_quietvoid.py dovi_tool --out staging
+
+      - name: "hdr10plus_tool: all platforms (checksum-verified)"
+        if: needs.check-versions.outputs.hdr10plus_tool == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          python3 scripts/package_quietvoid.py hdr10plus_tool --out staging
+
+      # =============================================================
       # Upload artifact
       # =============================================================
 
@@ -1362,6 +1394,109 @@ jobs:
           if-no-files-found: warn
 
   # =====================================================================
+  # Job 2b: iamfdec (IAMF reference decoder) built from source (issue #32)
+  # DISABLED and UNTESTED: it runs only if the repository variable
+  # ENABLE_IAMFDEC_BUILD is set to "yes" (it is not set). Keep it unset until ALL of these
+  # are true:
+  #   1. Our own MIT-licensed replacement routine, convex_hull_mw.c
+  #      (MeedyaMuxer D-312), is placed in this repository at
+  #      third_party/iamfdec/convex_hull_mw.c by the owner. It lives today
+  #      only in the PRIVATE MeedyaMuxer repository, which this public
+  #      workflow cannot read, and publishing it is the owner's decision.
+  #   2. The build below has been run once on a hosted macOS runner and
+  #      its checks pass.
+  #   3. The job is added to upload-release `needs`, "iamfdec" is added to
+  #      check-versions, and tool-notices.json already lists it.
+  # Never builds AAC code:
+  # Fraunhofer FDK AAC / xHE-AAC is never hosted here.
+  # =====================================================================
+  build-iamfdec:
+    if: ${{ vars.ENABLE_IAMFDEC_BUILD == 'yes' }}
+    runs-on: macos-14
+    env:
+      LIBIAMF_TAG: v2.0.1
+      LIBIAMF_COMMIT: 63cafdd9b2d7bdba08cfeec2f008718198d7362e
+      OAR_COMMIT: a7a5cc890ee088e71ff6dc13628e6e7fe74a1481
+      OPUS_VERSION: "1.6.1"
+      OPUS_SHA256: 6ffcb593207be92584df15b32466ed64bbec99109f007c82205f0194572411a1
+      FLAC_VERSION: "1.5.0"
+      FLAC_SHA256: f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920
+      MIN_MACOS: "13.0"
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Require our replacement routine
+        run: |
+          set -euo pipefail
+          test -s third_party/iamfdec/convex_hull_mw.c || {
+            echo "third_party/iamfdec/convex_hull_mw.c is missing; refusing to build"; exit 1; }
+
+      - name: Fetch pinned sources
+        run: |
+          set -euo pipefail
+          mkdir -p work && cd work
+          git clone --depth 1 --branch "$LIBIAMF_TAG" --filter=blob:none --sparse https://github.com/AOMediaCodec/libiamf libiamf
+          git -C libiamf sparse-checkout set code
+          [ "$(git -C libiamf rev-parse HEAD)" = "$LIBIAMF_COMMIT" ] || { echo "libiamf is not the pinned commit"; exit 1; }
+          git -C libiamf submodule update --init --depth 1 code/dep_external/src/oar
+          [ "$(git -C libiamf/code/dep_external/src/oar rev-parse HEAD)" = "$OAR_COMMIT" ] || { echo "oar is not the pinned commit"; exit 1; }
+          # Our routine replaces the one upstream routine we do not use (D-312).
+          # Found by name only; exactly one must exist.
+          COUNT=$(find libiamf/code/dep_external/src/oar -name convex_hull.c -type f | wc -l | tr -d ' ')
+          [ "$COUNT" = "1" ] || { echo "expected exactly one convex_hull.c, found $COUNT"; exit 1; }
+          cp "$GITHUB_WORKSPACE/third_party/iamfdec/convex_hull_mw.c" "$(find libiamf/code/dep_external/src/oar -name convex_hull.c -type f)"
+
+      - name: Build Opus and FLAC from checksum-verified Xiph tarballs
+        run: |
+          set -euo pipefail
+          cd work
+          CODECS="$PWD/libiamf/code/dep_codecs"
+          mkdir -p "$CODECS"
+          export MACOSX_DEPLOYMENT_TARGET="$MIN_MACOS"
+          CF="-arch arm64 -mmacosx-version-min=$MIN_MACOS -O2"
+          curl -fL --retry 3 -o opus.tar.gz "https://downloads.xiph.org/releases/opus/opus-$OPUS_VERSION.tar.gz"
+          echo "$OPUS_SHA256  opus.tar.gz" | shasum -a 256 -c -
+          tar -xzf opus.tar.gz
+          (cd "opus-$OPUS_VERSION" && CFLAGS="$CF" ./configure --disable-shared --enable-static --disable-doc \
+            --disable-extra-programs --prefix="$CODECS" --host=aarch64-apple-darwin && make -j"$(sysctl -n hw.ncpu)" && make install)
+          curl -fL --retry 3 -o flac.tar.xz "https://downloads.xiph.org/releases/flac/flac-$FLAC_VERSION.tar.xz"
+          echo "$FLAC_SHA256  flac.tar.xz" | shasum -a 256 -c -
+          tar -xJf flac.tar.xz
+          (cd "flac-$FLAC_VERSION" && CFLAGS="$CF" ./configure --disable-shared --enable-static --disable-ogg --disable-cpplibs \
+            --disable-programs --disable-examples --disable-doxygen-docs --disable-xmms-plugin \
+            --prefix="$CODECS" --host=aarch64-apple-darwin && make -j"$(sysctl -n hw.ncpu)" && make install)
+
+      - name: Build iamfdec (no AAC, no binaural renderer) and check it
+        run: |
+          set -euo pipefail
+          cd work
+          python3 -m pip install --user "cmake>=3.28"
+          export PATH="$(python3 -m site --user-base)/bin:$PATH"
+          cmake -S libiamf/code -B build -DCMAKE_BUILD_TYPE=Release -DENABLE_BUILD_CODECS=OFF \
+            -DIAMF_ENABLE_BINAURALIZER=OFF -DIAMF_BUILD_SHARED_LIB=OFF -DIAMF_TEST_TOOL=ON \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$MIN_MACOS"
+          cmake --build build -j "$(sysctl -n hw.ncpu)"
+          BIN=$(find build -name iamfdec -type f -perm -u+x | head -1)
+          [ -n "$BIN" ] || { echo "no iamfdec produced"; exit 1; }
+          lipo -verify_arch arm64 "$BIN"
+          # Only macOS libraries may be loaded.
+          if otool -L "$BIN" | awk 'NR > 1 && $1 !~ /^\/usr\/lib\// && $1 !~ /^\/System\/Library\// { exit 1 }'; then :; else
+            echo "iamfdec loads libraries outside macOS"; exit 1; fi
+          # No AAC code.
+          if nm -a "$BIN" | grep -Eq 'aacDecoder_|iamf_aac|aac_multistream'; then echo "iamfdec contains AAC code"; exit 1; fi
+          mkdir -p ../staging ../pkg
+          cp "$BIN" ../pkg/iamfdec && strip -x ../pkg/iamfdec
+          tar -czf ../staging/iamfdec-macos-aarch64.tar.gz -C ../pkg iamfdec
+          echo "✓ iamfdec-macos-aarch64.tar.gz"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: iamfdec
+          path: staging/
+          retention-days: 1
+          if-no-files-found: error
+
+  # =====================================================================
   # Job 3: Upload all assets to GitHub Releases
   # Creates a date-stamped release (e.g. 2026-02-25) and updates the
   # "latest" tag to always point at the newest release.
@@ -1408,13 +1543,44 @@ jobs:
         run: |
           mkdir -p staging
           # New artifacts overwrite carried-forward ones
-          find all-assets -type f \( -name "*.tar.gz" -o -name "*.zip" -o -name "*.exe" \) \
+          find all-assets -type f \( -name "*.tar.gz" -o -name "*.zip" -o -name "*.exe" -o -name "*.sha256" \) \
             -exec cp {} staging/ \; 2>/dev/null || true
           # Remove the updated-versions artifact if it landed here
           rm -f staging/versions-new.json
           echo "=== All assets ==="
           ls -lh staging/
           echo "Total: $(ls staging/ | wc -l) assets"
+
+      # Issue #35: every hosted tool gets a NOTICE-<tool>.txt (name, exact
+      # version, upstream link, licence name and full licence text) plus a
+      # NOTICES.json index, regenerated for the whole release (including
+      # carried-forward tools) so apps can copy them into their Credits page.
+      # The check below fails the workflow before anything is released if a
+      # hosted tool has no notice.
+      - name: Record FFmpeg build options for its notice
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p work/ffmpeg-opts
+          if [ -f staging/ffmpeg-linux-x86_64.tar.gz ]; then
+            tar -xzf staging/ffmpeg-linux-x86_64.tar.gz -C work/ffmpeg-opts ffmpeg
+            ./work/ffmpeg-opts/ffmpeg -hide_banner -version > work/ffmpeg-options.txt || true
+            echo "→ recorded FFmpeg version and configuration (Linux x86_64 build)"
+          else
+            echo "⚠ no Linux x86_64 FFmpeg asset — notice will say build options are unavailable"
+          fi
+
+      - name: Write licence notices and check every hosted tool has one
+        run: |
+          set -euo pipefail
+          VERSIONS_FILE=versions.json
+          if [ -f all-assets/updated-versions/versions-new.json ]; then
+            VERSIONS_FILE=all-assets/updated-versions/versions-new.json
+          fi
+          python3 scripts/make_notices.py staging --root . --versions "$VERSIONS_FILE" \
+            --build-options ffmpeg=work/ffmpeg-options.txt
+          python3 scripts/make_notices.py staging --check
+          echo "✓ every hosted tool has a NOTICE file"
 
       - name: Generate SHA256SUMS
         run: |

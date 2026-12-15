@@ -1,5 +1,5 @@
 {
-  "_note": "Where to look for the newest upstream version of each tool, and where its changelog is. Versions are compared with versions.json (the approved versions). yt-dlp is deliberately absent: it keeps its own daily automatic publishing (owner decision D-426). FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete (D-426), not here. dovi_tool and hdr10plus_tool are tracked for version awareness only and are not packaged by this repository.",
+  "_note": "Where to look for the newest upstream version of each tool, and where its changelog is. Versions are compared with versions.json (the approved versions). yt-dlp is deliberately absent: it keeps its own daily automatic publishing (owner decision D-426). FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete (D-426), not here. dovi_tool and hdr10plus_tool are packaged by this repository from the upstream releases (issue #32).",
   "tools": {
     "aria2c": {"kind": "github_release", "repo": "aria2/aria2", "changelog": "https://github.com/aria2/aria2/releases"},
     "fpcalc": {"kind": "github_release", "repo": "acoustid/chromaprint", "changelog": "https://github.com/acoustid/chromaprint/releases"},

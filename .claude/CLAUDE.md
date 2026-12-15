@@ -14,9 +14,9 @@ Mirror repository for external tool binaries used by [MeedyaDL](https://github.c
   4. **upload-release** — carries forward unchanged assets from previous release, creates date-stamped release + updates `latest` tag, auto-commits `versions.json`
 - `versions.json` tracks last-packaged upstream versions (auto-committed by CI with `[skip ci]`)
 
-## Tools Mirrored (16)
+## Tools Mirrored (18)
 
-FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Votify, gytmdl, gamdl, AMdecrypt, Wrapper, MediaInfo, OF-Scraper, MKVToolNix
+FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Votify, gytmdl, gamdl, AMdecrypt, Wrapper, MediaInfo, OF-Scraper, MKVToolNix, dovi_tool, hdr10plus_tool (iamfdec: build job present but switched off, issue #32)
 
 ## Asset Naming
 
@@ -59,4 +59,8 @@ FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Vo
 
 ## Weekly upstream check (issue #33, owner decision D-426)
 
-`.github/workflows/check-upstream.yml` runs `scripts/check_updates.py` weekly and opens at most one grouped pull request on `tools/grouped-updates` (force-pushed each run). It never merges or pushes to `main`. `upstream-sources.json` says where to look; `versions.json` holds the approved versions and is what that pull request bumps. The daily schedule in `populate.yml` rebuilds and publishes only yt-dlp; every other tool is rebuilt only on push to main or a manual run. FFmpeg, FDK AAC, Opus and zimg sources are tracked by FFmpeg-complete, not here; FDK AAC / xHE-AAC binaries are never hosted. Tests: `python3 -m unittest discover tests`.
+`.github/workflows/check-upstream.yml` runs `scripts/check_updates.py` weekly and opens at most one grouped pull request on `tools/grouped-updates` (force-pushed each run). It never merges or pushes to `main`. `upstream-sources.json` says where to look; `versions.json` holds the approved versions and is what that pull request bumps. The daily schedule in `populate.yml` rebuilds and publishes only yt-dlp; every other tool is rebuilt only on push to main or a manual run. FFmpeg, FDK AAC, Opus and zimg sources are tracked by FFmpeg-complete, not here; FDK AAC / xHE-AAC binaries are never hosted.
+
+## Licence notices (issue #35)
+
+`tool-notices.json` holds each tool's name, upstream link and licence; `scripts/make_notices.py` writes `NOTICE-<tool>.txt` and `NOTICES.json` into every release in the `upload-release` job and fails the workflow if a hosted tool lacks one. A new tool needs an entry there before it is hosted. `scripts/package_quietvoid.py` packages dovi_tool and hdr10plus_tool and refuses downloads with no upstream checksum. Tests: `python3 -m unittest discover tests`.

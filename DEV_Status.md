@@ -28,6 +28,9 @@ Current build status and tool availability for MeedyaDL-Tools.
 | MediaInfo | OK | OK | — | — | OK | OK | OK |
 | OF-Scraper | OK | OK | — | — | OK | — | OK |
 | MKVToolNix | OK***** | — | — | — | OK | — | OK***** |
+| dovi_tool | OK | OK | — | — | OK | OK | OK (universal) |
+| hdr10plus_tool | OK | OK | — | — | OK | OK | OK (universal) |
+| iamfdec | not hosted: build job switched off (issue #32) | — | — | — | — | — | — |
 
 **Legend:**
 

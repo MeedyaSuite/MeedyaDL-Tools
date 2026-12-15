@@ -21,14 +21,17 @@ This repository serves as a **mirror** for external tool binaries that MeedyaDL 
 | **aria2c** | Multi-protocol downloader | [aria2/aria2](https://github.com/aria2/aria2) | GPL v2 |
 | **fpcalc** | Audio fingerprinting (AcoustID) | [acoustid/chromaprint](https://github.com/acoustid/chromaprint) | LGPL v2.1 |
 | **get_iplayer** | BBC iPlayer downloader | [get-iplayer/get_iplayer](https://github.com/get-iplayer/get_iplayer) | GPL v3 |
-| **Votify** | Spotify downloader | [glomatico/votify](https://github.com/glomatico/votify) | — |
+| **Votify** | Spotify downloader | [glomatico/votify](https://github.com/glomatico/votify) | MIT |
 | **gytmdl** | YouTube Music downloader | [glomatico/gytmdl](https://github.com/glomatico/gytmdl) | — |
-| **gamdl** | Apple Music downloader | [glomatico/gamdl](https://github.com/glomatico/gamdl) | — |
+| **gamdl** | Apple Music downloader | [glomatico/gamdl](https://github.com/glomatico/gamdl) | MIT |
 | **AMdecrypt** | Apple Music decryption bridge | [glomatico/amdecrypt](https://github.com/glomatico/amdecrypt) | — |
-| **Wrapper** | FairPlay DRM decryption server | [WorldObservationLog/wrapper](https://github.com/WorldObservationLog/wrapper) | — |
+| **Wrapper** | FairPlay DRM decryption server | [WorldObservationLog/wrapper](https://github.com/WorldObservationLog/wrapper) | MIT |
 | **MediaInfo** | Media file metadata analysis | [MediaArea/MediaInfo](https://github.com/MediaArea/MediaInfo) | BSD-2-Clause |
-| **OF-Scraper** | OnlyFans content downloader | [datawhores/OF-Scraper](https://github.com/datawhores/OF-Scraper) | MIT |
+| **OF-Scraper** | OnlyFans content downloader | [datawhores/OF-Scraper](https://github.com/datawhores/OF-Scraper) | GPL v3 |
 | **MKVToolNix** | MKV muxing/editing suite | [mkvtoolnix.download](https://mkvtoolnix.download/) | GPL v2 |
+| **dovi_tool** | Dolby Vision metadata tool | [quietvoid/dovi_tool](https://github.com/quietvoid/dovi_tool) | MIT |
+| **hdr10plus_tool** | HDR10+ metadata tool | [quietvoid/hdr10plus_tool](https://github.com/quietvoid/hdr10plus_tool) | MIT |
+| **iamfdec** | IAMF reference decoder (not hosted yet, see below) | [AOMediaCodec/libiamf](https://github.com/AOMediaCodec/libiamf) | BSD 3-Clause Clear |
 
 ## Platform Support
 
@@ -50,8 +53,10 @@ This repository serves as a **mirror** for external tool binaries that MeedyaDL 
 | MediaInfo | Y | Y | — | Y | Y | Y |
 | OF-Scraper | Y | Y | — | Y | — | Y |
 | MKVToolNix | Y | — | — | Y | — | Y*** |
+| dovi_tool | Y | Y | — | Y | Y | Y**** |
+| hdr10plus_tool | Y | Y | — | Y | Y | Y**** |
 
-**Y** = pre-built binary &nbsp; **Y*** = Perl script (requires Perl runtime) &nbsp; **Y**** = Windows installer &nbsp; **Y***** = x86_64 via Rosetta 2 &nbsp; **—** = not available
+**Y** = pre-built binary &nbsp; **Y*** = Perl script (requires Perl runtime) &nbsp; **Y**** = Windows installer &nbsp; **Y***** = x86_64 via Rosetta 2 &nbsp; **Y******* = one universal (arm64 + x86_64) build, asset name ends `macos-universal` &nbsp; **—** = not available
 
 ## Asset Naming Convention
 
@@ -61,9 +66,9 @@ This repository serves as a **mirror** for external tool binaries that MeedyaDL 
 
 | Component | Values |
 | --------- | ------ |
-| `tool_id` | `ffmpeg`, `yt-dlp`, `mp4decrypt`, `mp4box`, `nm3u8dlre`, `aria2c`, `fpcalc`, `get_iplayer`, `votify`, `gytmdl`, `gamdl`, `amdecrypt`, `wrapper`, `mediainfo`, `ofscraper`, `mkvtoolnix` |
+| `tool_id` | `ffmpeg`, `yt-dlp`, `mp4decrypt`, `mp4box`, `nm3u8dlre`, `aria2c`, `fpcalc`, `get_iplayer`, `votify`, `gytmdl`, `gamdl`, `amdecrypt`, `wrapper`, `mediainfo`, `ofscraper`, `mkvtoolnix`, `dovi_tool`, `hdr10plus_tool` |
 | `os` | `linux`, `windows`, `macos` |
-| `arch` | `x86_64`, `x86`, `aarch64`, `armhf` |
+| `arch` | `x86_64`, `x86`, `aarch64`, `armhf`, `universal` (macOS arm64 + x86_64 in one file) |
 | `ext` | `.tar.gz` (Linux/macOS), `.zip` (Windows), `.exe` (installers) |
 
 ## Releases
@@ -102,10 +107,25 @@ The **Check Upstream Versions** workflow runs every Monday at 07:00 UTC (and on 
 - The workflow never merges, never tags or publishes, and never pushes to `main`.
 - The update branch belongs to the automation. Each run rebuilds it from `main` and force-pushes it, so a commit added to it by hand is overwritten. If the pull request is closed without merging while updates are still pending, the next run opens a new one.
 - If a tool cannot be checked (upstream down, rate limit), the run turns red and the pull request description carries a warning. Nothing is overwritten with a guess.
-- `dovi_tool` and `hdr10plus_tool` are tracked for version awareness only; they are not packaged by this repository. FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete, not here. FDK AAC and xHE-AAC encoder binaries are never hosted here.
+- `dovi_tool` and `hdr10plus_tool` are now packaged here (see below). FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete, not here. FDK AAC and xHE-AAC encoder binaries are never hosted here.
 - The check is `scripts/check_updates.py` (standard library only). Run its offline tests with `python3 -m unittest discover tests`.
 - The repository setting Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" is needed for the workflow to open the pull request. The owner has not decided it yet, so it is left off.
 - Dependabot (GitHub Actions only) is set up so version updates and security updates each arrive as one pull request.
+
+### dovi_tool, hdr10plus_tool and iamfdec (issue #32)
+
+- **dovi_tool and hdr10plus_tool** are downloaded from the upstream releases at github.com/quietvoid (MIT licence). Upstream publishes ready-made programs for Linux (static), Windows and a universal macOS build, so nothing is compiled here. `scripts/package_quietvoid.py` checks every download against the SHA-256 that GitHub records for the file (or a `.sha256` file upstream publishes beside it) and **refuses to host a file with no upstream checksum or a mismatch**. Each repacked asset also gets its own `.sha256` file. Like every tool except yt-dlp, they publish only after the weekly pull request is merged or on a manual run.
+- **iamfdec** (the IAMF reference decoder, built without AAC code and without its headphone renderer) is **not hosted yet**. The build job exists in `populate.yml` but is switched off. It needs our own MIT-licensed replacement for one upstream routine (`convex_hull_mw.c`, MeedyaMuxer decision D-312), which today lives only in the private MeedyaMuxer repository, and the owner has not decided to publish it here. The job has also never been run. It starts only when the repository variable `ENABLE_IAMFDEC_BUILD` is set to `yes`.
+- **Fraunhofer FDK AAC and xHE-AAC encoders are never hosted here.**
+
+### Licence notices (issue #35)
+
+Every release carries a `NOTICE-<tool>.txt` file for each hosted tool, plus `NOTICES.json` (an index), so apps can build their Credits pages from them instead of writing text by hand. Each notice gives the tool's name, exact version, upstream link, source link where the licence needs one, licence name and the full licence text. The FFmpeg notice also records the build options of the Linux x86_64 build (the other FFmpeg builds come from other builders and may differ).
+
+- The details for each tool are in [`tool-notices.json`](tool-notices.json). `scripts/make_notices.py` downloads the licence text from upstream and writes the notices during the release job, so they are renewed every release, including for tools that were carried forward.
+- **The workflow fails before anything is released** if a hosted tool has no entry in `tool-notices.json`, its licence text cannot be downloaded, or a notice file is missing or empty. To host a new tool, add its entry first.
+- Two tools, gytmdl and AMdecrypt, publish no licence at all upstream. Their notices say so plainly. Check the right to redistribute them.
+- Offline tests: `python3 -m unittest discover tests`.
 
 ### How to update when an upstream tool releases a new version
 

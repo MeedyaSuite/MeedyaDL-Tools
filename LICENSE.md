@@ -44,14 +44,16 @@ The binaries distributed via this repository's GitHub Releases are redistributed
 | **fpcalc** | Chromaprint | LGPL v2.1 | [acoustid/chromaprint](https://github.com/acoustid/chromaprint) |
 | **N_m3u8DL-RE** | N_m3u8DL-RE | MIT | [nilaoda/N_m3u8DL-RE](https://github.com/nilaoda/N_m3u8DL-RE) |
 | **get_iplayer** | get_iplayer | GPL v3 | [get-iplayer/get_iplayer](https://github.com/get-iplayer/get_iplayer) |
-| **Votify** | Votify | No explicit license | [glomatico/votify](https://github.com/glomatico/votify) |
+| **Votify** | Votify | MIT | [glomatico/votify](https://github.com/glomatico/votify) |
 | **gytmdl** | gytmdl | No explicit license | [glomatico/gytmdl](https://github.com/glomatico/gytmdl) |
-| **gamdl** | gamdl | No explicit license | [glomatico/gamdl](https://github.com/glomatico/gamdl) |
+| **gamdl** | gamdl | MIT | [glomatico/gamdl](https://github.com/glomatico/gamdl) |
 | **AMdecrypt** | amdecrypt | No explicit license | [glomatico/amdecrypt](https://github.com/glomatico/amdecrypt) |
-| **Wrapper** | wrapper | No explicit license | [WorldObservationLog/wrapper](https://github.com/WorldObservationLog/wrapper) |
+| **Wrapper** | wrapper | MIT | [WorldObservationLog/wrapper](https://github.com/WorldObservationLog/wrapper) |
 | **MediaInfo** | MediaInfo | BSD-2-Clause | [MediaArea/MediaInfo](https://github.com/MediaArea/MediaInfo) |
-| **OF-Scraper** | OF-Scraper | MIT | [datawhores/OF-Scraper](https://github.com/datawhores/OF-Scraper) |
+| **OF-Scraper** | OF-Scraper | GPL v3 | [datawhores/OF-Scraper](https://github.com/datawhores/OF-Scraper) |
 | **MKVToolNix** | MKVToolNix | GPL v2 | [mkvtoolnix.download](https://mkvtoolnix.download/) |
+| **dovi_tool** | dovi_tool | MIT | [quietvoid/dovi_tool](https://github.com/quietvoid/dovi_tool) |
+| **hdr10plus_tool** | hdr10plus_tool | MIT | [quietvoid/hdr10plus_tool](https://github.com/quietvoid/hdr10plus_tool) |
 
 ### License Compliance Notes
 
