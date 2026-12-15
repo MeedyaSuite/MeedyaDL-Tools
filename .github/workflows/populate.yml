@@ -7,9 +7,11 @@
 # via PyInstaller, repackages everything with standardized naming, and uploads
 # to the "latest" GitHub Release.
 #
-# Smart version checking: on scheduled runs, only tools with new upstream
-# versions are rebuilt. Unchanged tools are carried forward from the previous
-# release. Push, dispatch, and PR triggers always do a full rebuild.
+# Owner decision D-426: the daily scheduled run rebuilds and publishes ONLY
+# yt-dlp; every other tool is carried forward from the previous release.
+# Other tools are rebuilt only by a push to main (merging the weekly
+# "Check Upstream Versions" pull request) or by a manual run, both of which
+# do a full rebuild. PR-label runs are test builds.
 #
 # Asset naming convention: {tool_id}-{os}-{arch}.{ext}
 #   os:   linux, windows, macos
@@ -101,9 +103,9 @@ jobs:
           PYTHON_CHANGED="false"
 
           check_github() {
-            local key="$1" repo="$2" endpoint="${3:-releases/latest}" jq_expr="${4:-.tag_name}"
+            local key="$1" repo="$2" endpoint="${3:-releases/latest}" jq_expr="${4:-.tag_name}" json_key="${5:-$1}"
             local current latest
-            current=$(echo "$VERSIONS" | jq -r ".\"$key\" // \"\"")
+            current=$(echo "$VERSIONS" | jq -r ".\"$json_key\" // \"\"")
             latest=$(gh api "repos/$repo/$endpoint" --jq "$jq_expr" 2>/dev/null || echo "")
             if [ -z "$latest" ]; then
               echo "${key}=true" >> "$GITHUB_OUTPUT"
@@ -142,80 +144,19 @@ jobs:
             fi
           }
 
-          # --- GitHub release tools ---
-          check_github "yt_dlp"      "yt-dlp/yt-dlp"
-          check_github "nm3u8dlre"   "nilaoda/N_m3u8DL-RE"
-          check_github "aria2c"      "aria2/aria2"
-          check_github "fpcalc"      "acoustid/chromaprint"
-          check_github "get_iplayer" "get-iplayer/get_iplayer"
-          check_github "mediainfo"   "MediaArea/MediaInfo"
-          check_github "amdecrypt"   "glomatico/amdecrypt"
+          # Owner decision D-426: on a scheduled run ONLY yt-dlp is rebuilt and
+          # published automatically. Every other tool is carried forward from
+          # the previous release and is rebuilt only by a push to main (which
+          # is what merging the weekly "Check Upstream Versions" pull request
+          # does) or by a manual run.
+          # The JSON key for yt-dlp is "yt-dlp"; the output name is "yt_dlp".
+          check_github "yt_dlp" "yt-dlp/yt-dlp" "releases/latest" ".tag_name" "yt-dlp"
 
-          # Wrapper: uses first entry in releases array (no /latest endpoint)
-          check_github "wrapper" "WorldObservationLog/wrapper" "releases" ".[0].tag_name"
-
-          # FFmpeg: multi-source, so the change signal must track BOTH.
-          #   - Linux / Windows : BtbN/FFmpeg-Builds rolling 'latest' (published_at)
-          #   - macOS x86_64     : evermeet.cx (refreshed alongside the BtbN signal)
-          #   - macOS arm64      : osxexperts.net static builds — own release cadence,
-          #                        tracked here so Apple-Silicon ffmpeg refreshes on time.
-          FF_CURRENT=$(echo "$VERSIONS" | jq -r '."ffmpeg" // ""')
-          FF_LATEST=$(gh api "repos/BtbN/FFmpeg-Builds/releases/latest" --jq ".published_at" 2>/dev/null || echo "")
-          FF_ARM_CURRENT=$(echo "$VERSIONS" | jq -r '."ffmpeg_macos_arm" // ""')
-          FF_ARM_LATEST=$(curl -sf -A "Mozilla/5.0" --retry 3 "https://www.osxexperts.net/" 2>/dev/null \
-            | grep -oE 'ffmpeg[0-9]+arm\.zip' | grep -oE '[0-9]+' | head -1 || echo "")
-          if [ -z "$FF_LATEST" ] || [ -z "$FF_ARM_LATEST" ]; then
-            echo "ffmpeg=true" >> "$GITHUB_OUTPUT"
-            echo "→ ffmpeg: REBUILD (could not fetch a source version)"
-            ANY_BINARY="true"
-          elif [ "$FF_CURRENT" != "$FF_LATEST" ] || [ "$FF_ARM_CURRENT" != "$FF_ARM_LATEST" ] \
-               || [ -z "$FF_CURRENT" ] || [ -z "$FF_ARM_CURRENT" ]; then
-            echo "ffmpeg=true" >> "$GITHUB_OUTPUT"
-            echo "→ ffmpeg: CHANGED (BtbN $FF_CURRENT → $FF_LATEST ; osxexperts-arm $FF_ARM_CURRENT → $FF_ARM_LATEST)"
-            ANY_BINARY="true"
-          else
-            echo "ffmpeg=false" >> "$GITHUB_OUTPUT"
-            echo "→ ffmpeg: unchanged (BtbN $FF_CURRENT ; osxexperts-arm $FF_ARM_CURRENT)"
-          fi
-
-          # mp4decrypt: pinned version — compare against workflow env var
-          MP4_CURRENT=$(echo "$VERSIONS" | jq -r '."mp4decrypt" // ""')
-          if [ "$MP4_CURRENT" != "${{ env.BENTO4_VERSION }}" ] || [ -z "$MP4_CURRENT" ]; then
-            echo "mp4decrypt=true" >> "$GITHUB_OUTPUT"
-            echo "→ mp4decrypt: CHANGED ($MP4_CURRENT → ${{ env.BENTO4_VERSION }})"
-            ANY_BINARY="true"
-          else
-            echo "mp4decrypt=false" >> "$GITHUB_OUTPUT"
-            echo "→ mp4decrypt: unchanged ($MP4_CURRENT)"
-          fi
-
-          # MP4Box: nightly builds — always rebuild
-          echo "mp4box=true" >> "$GITHUB_OUTPUT"
-          echo "→ mp4box: REBUILD (nightly builds, always check)"
-          ANY_BINARY="true"
-
-          # MKVToolNix: version scraped from download site (no GitHub releases)
-          MKVTOOLNIX_CURRENT=$(echo "$VERSIONS" | jq -r '."mkvtoolnix" // ""')
-          MKVTOOLNIX_LATEST=$(curl -sf "https://mkvtoolnix.download/sources/" \
-            | grep -oP 'mkvtoolnix-\K[0-9.]+(?=\.tar\.xz")' | sort -V | tail -1)
-          if [ -z "$MKVTOOLNIX_LATEST" ]; then
-            echo "mkvtoolnix=true" >> "$GITHUB_OUTPUT"
-            echo "→ mkvtoolnix: REBUILD (could not scrape version)"
-            ANY_BINARY="true"
-          elif [ "$MKVTOOLNIX_CURRENT" != "$MKVTOOLNIX_LATEST" ] || [ -z "$MKVTOOLNIX_CURRENT" ]; then
-            echo "mkvtoolnix=true" >> "$GITHUB_OUTPUT"
-            echo "→ mkvtoolnix: CHANGED ($MKVTOOLNIX_CURRENT → $MKVTOOLNIX_LATEST)"
-            ANY_BINARY="true"
-          else
-            echo "mkvtoolnix=false" >> "$GITHUB_OUTPUT"
-            echo "→ mkvtoolnix: unchanged ($MKVTOOLNIX_CURRENT)"
-          fi
-
-          # --- PyPI tools ---
-          check_pypi "votify"    "votify"
-          check_pypi "gytmdl"    "gytmdl"
-          check_pypi "gamdl"     "gamdl"
-          check_pypi "ofscraper" "ofscraper"
+          for tool in ffmpeg mp4decrypt mp4box nm3u8dlre aria2c fpcalc get_iplayer \
+                      mediainfo amdecrypt wrapper mkvtoolnix votify gytmdl gamdl ofscraper; do
+            echo "${tool}=false" >> "$GITHUB_OUTPUT"
+          done
+          echo "→ all tools except yt-dlp: carried forward (D-426)"
 
           echo "python_tools=$PYTHON_CHANGED" >> "$GITHUB_OUTPUT"
           echo "any_binary_changed=$ANY_BINARY" >> "$GITHUB_OUTPUT"
@@ -231,11 +172,12 @@ jobs:
         if: steps.check.outputs.any_changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
           # Build a new versions.json with all current upstream versions
           python3 << 'PYEOF'
-          import json, subprocess, sys
+          import json, os, subprocess, sys
 
           def gh_api(endpoint, jq_expr=".tag_name"):
               try:
@@ -287,6 +229,7 @@ jobs:
                   versions = json.load(f)
           except Exception:
               versions = {}
+          existing = dict(versions)
           versions["ffmpeg"] = gh_api("repos/BtbN/FFmpeg-Builds/releases/latest", ".published_at")
           versions["ffmpeg_macos_arm"] = osxexperts_ffmpeg_arm()
           versions["yt-dlp"] = gh_api("repos/yt-dlp/yt-dlp/releases/latest")
@@ -304,6 +247,12 @@ jobs:
           versions["gamdl"] = pypi_version("gamdl")
           versions["ofscraper"] = pypi_version("ofscraper")
           versions["mkvtoolnix"] = mkvtoolnix_version()
+
+          # D-426: a scheduled run only publishes yt-dlp, so it may only
+          # change the yt-dlp entry. The approved versions of every other
+          # tool stay exactly as they were.
+          if os.environ.get("EVENT_NAME") == "schedule":
+              versions = dict(existing, **{"yt-dlp": versions["yt-dlp"] or existing.get("yt-dlp", "")})
 
           # Keep empty strings for tools we couldn't query (will rebuild next time)
           with open("versions-new.json", "w") as f:

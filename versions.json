@@ -17,9 +17,5 @@
   "ofscraper": "3.19.0",
   "mkvtoolnix": "104.0",
   "dovi_tool": "2.3.4",
-  "fdk-aac": "v3.0.0",
-  "ffmpeg_source": "n9.1",
-  "hdr10plus_tool": "1.7.2",
-  "opus": "v1.5.2",
-  "zimg": "release-3.0.6"
+  "hdr10plus_tool": "1.7.2"
 }

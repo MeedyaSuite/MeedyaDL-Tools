@@ -44,7 +44,7 @@ FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Vo
 | Push to main | Full rebuild of all tools |
 | Manual dispatch | Full rebuild of all tools |
 | PR with `update-tools` label | Full rebuild (test only, no release) |
-| Daily schedule (06:00 UTC) | Smart rebuild — only changed tools |
+| Daily schedule (06:00 UTC) | yt-dlp only; all other tools carried forward (D-426) |
 
 ## Key Files
 
@@ -57,6 +57,6 @@ FFmpeg, yt-dlp, mp4decrypt, MP4Box, N_m3u8DL-RE, aria2c, fpcalc, get_iplayer, Vo
 | `LICENSE.md` | MIT for repo + per-tool upstream licenses |
 | `.github/dependabot.yml` | GitHub Actions version updates (monthly) |
 
-## Weekly upstream check (issue #33)
+## Weekly upstream check (issue #33, owner decision D-426)
 
-`.github/workflows/check-upstream.yml` runs `scripts/check_updates.py` weekly and opens at most one grouped pull request on `tools/grouped-updates`. It never merges or pushes to `main`. `upstream-sources.json` says where to look; `upstream-versions.json` holds awareness for packaged tools; `versions.json` stays "last packaged" (plus source-only entries). yt-dlp is excluded (D-426). FDK AAC / xHE-AAC binaries are never hosted. Tests: `python3 -m unittest discover tests`.
+`.github/workflows/check-upstream.yml` runs `scripts/check_updates.py` weekly and opens at most one grouped pull request on `tools/grouped-updates` (force-pushed each run). It never merges or pushes to `main`. `upstream-sources.json` says where to look; `versions.json` holds the approved versions and is what that pull request bumps. The daily schedule in `populate.yml` rebuilds and publishes only yt-dlp; every other tool is rebuilt only on push to main or a manual run. FFmpeg, FDK AAC, Opus and zimg sources are tracked by FFmpeg-complete, not here; FDK AAC / xHE-AAC binaries are never hosted. Tests: `python3 -m unittest discover tests`.

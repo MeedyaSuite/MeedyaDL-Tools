@@ -77,7 +77,7 @@ Each build creates a **date-stamped release** (e.g. `2026-02-25`) containing all
 
 The **Populate Tools** workflow automatically:
 
-1. **Checks upstream versions** against `versions.json` (on scheduled runs, only rebuilds tools with new versions)
+1. **Checks upstream versions** against `versions.json` (on scheduled runs, only yt-dlp is rebuilt)
 2. Downloads latest binaries from upstream sources
 3. Builds Python tools (Votify, gytmdl, gamdl, OF-Scraper) via PyInstaller for each platform
 4. Repackages everything with standardized names
@@ -91,19 +91,20 @@ The **Populate Tools** workflow automatically:
 | **Manual dispatch** | GitHub > Actions > Populate Tools > "Run workflow" | A specific tool was updated upstream |
 | **Push to main** | Automatic on every commit to main | Workflow/config changes |
 | **PR with label** | Add `update-tools` label to a PR | Testing workflow changes before merging |
-| **Daily schedule** | Automatic every day at 06:00 UTC | Catches upstream updates promptly (only rebuilds changed tools) |
+| **Daily schedule** | Automatic every day at 06:00 UTC | Publishes new yt-dlp releases only; all other tools are carried forward |
 
 ### Weekly upstream check (one grouped pull request)
 
-The **Check Upstream Versions** workflow runs every Monday at 07:00 UTC (and on demand from the Actions tab). It looks up the newest upstream release of every tool listed in `upstream-sources.json` and, if anything is new, opens **one** pull request on the branch `tools/grouped-updates` with every new version in a table and a changelog link for each tool. If that pull request is already open, it is refreshed instead of a second one being made.
+The **Check Upstream Versions** workflow runs every Monday at 07:00 UTC (and on demand from the Actions tab). It looks up the newest upstream release of every tool listed in `upstream-sources.json` and compares it with `versions.json`, which holds the **approved** versions. If anything is new it opens **one** pull request on the branch `tools/grouped-updates`, with every new version in a table and a changelog link for each tool.
 
-- It never merges anything, never tags or publishes, and never pushes to `main`. A person merges the pull request.
-- Merging it to `main` records the new versions and also runs **Populate Tools**, which rebuilds the hosted tools from the newest upstream releases.
-- `upstream-versions.json` records the newest upstream version of each packaged tool. `versions.json` stays "what was last packaged", so the daily build still knows what to rebuild.
-- **Source-only tools** are tracked in `versions.json` for version awareness and are never packaged here: `dovi_tool`, `hdr10plus_tool`, `opus`, `zimg`, `fdk-aac` and `ffmpeg_source`. FDK AAC and xHE-AAC encoder binaries are never hosted in this repository.
-- **yt-dlp** is not part of the pull request. It keeps its daily automatic publishing.
+- **Only yt-dlp publishes by itself** (owner decision D-426). The daily run rebuilds and publishes yt-dlp and carries every other tool forward unchanged.
+- Every other tool is rebuilt and published only after a person merges the weekly pull request (the merge to `main` runs **Populate Tools**) or runs it by hand. That rebuild fetches each upstream's newest release; it is not pinned to the version numbers in the pull request.
+- The workflow never merges, never tags or publishes, and never pushes to `main`.
+- The update branch belongs to the automation. Each run rebuilds it from `main` and force-pushes it, so a commit added to it by hand is overwritten. If the pull request is closed without merging while updates are still pending, the next run opens a new one.
+- If a tool cannot be checked (upstream down, rate limit), the run turns red and the pull request description carries a warning. Nothing is overwritten with a guess.
+- `dovi_tool` and `hdr10plus_tool` are tracked for version awareness only; they are not packaged by this repository. FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete, not here. FDK AAC and xHE-AAC encoder binaries are never hosted here.
 - The check is `scripts/check_updates.py` (standard library only). Run its offline tests with `python3 -m unittest discover tests`.
-- One repository setting is needed once: Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests".
+- The repository setting Settings > Actions > General > "Allow GitHub Actions to create and approve pull requests" is needed for the workflow to open the pull request. The owner has not decided it yet, so it is left off.
 - Dependabot (GitHub Actions only) is set up so version updates and security updates each arrive as one pull request.
 
 ### How to update when an upstream tool releases a new version

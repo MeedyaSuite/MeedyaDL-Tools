@@ -1,23 +1,19 @@
 {
-  "_note": "Where to look for the newest upstream version of each tool, and where its changelog is. yt-dlp is deliberately absent: it keeps its own daily automatic publishing (owner decision D-426). FDK AAC and the xHE-AAC encoder are tracked as source only; their binaries are never hosted here.",
+  "_note": "Where to look for the newest upstream version of each tool, and where its changelog is. Versions are compared with versions.json (the approved versions). yt-dlp is deliberately absent: it keeps its own daily automatic publishing (owner decision D-426). FFmpeg, FDK AAC, Opus and zimg source versions are tracked by FFmpeg-complete (D-426), not here. dovi_tool and hdr10plus_tool are tracked for version awareness only and are not packaged by this repository.",
   "tools": {
-    "aria2c":        {"store": "upstream", "kind": "github_release", "repo": "aria2/aria2", "changelog": "https://github.com/aria2/aria2/releases"},
-    "fpcalc":        {"store": "upstream", "kind": "github_release", "repo": "acoustid/chromaprint", "changelog": "https://github.com/acoustid/chromaprint/releases"},
-    "get_iplayer":   {"store": "upstream", "kind": "github_release", "repo": "get-iplayer/get_iplayer", "changelog": "https://github.com/get-iplayer/get_iplayer/releases"},
-    "mediainfo":     {"store": "upstream", "kind": "github_release", "repo": "MediaArea/MediaInfo", "changelog": "https://mediaarea.net/en/MediaInfo/History"},
-    "nm3u8dlre":     {"store": "upstream", "kind": "github_release", "repo": "nilaoda/N_m3u8DL-RE", "changelog": "https://github.com/nilaoda/N_m3u8DL-RE/releases"},
-    "amdecrypt":     {"store": "upstream", "kind": "github_release", "repo": "glomatico/amdecrypt", "changelog": "https://github.com/glomatico/amdecrypt/releases"},
-    "wrapper":       {"store": "upstream", "kind": "github_release_list", "repo": "WorldObservationLog/wrapper", "changelog": "https://github.com/WorldObservationLog/wrapper/releases"},
-    "votify":        {"store": "upstream", "kind": "pypi", "package": "votify", "changelog": "https://github.com/glomatico/votify/releases"},
-    "gytmdl":        {"store": "upstream", "kind": "pypi", "package": "gytmdl", "changelog": "https://github.com/glomatico/gytmdl/releases"},
-    "gamdl":         {"store": "upstream", "kind": "pypi", "package": "gamdl", "changelog": "https://github.com/glomatico/gamdl/releases"},
-    "ofscraper":     {"store": "upstream", "kind": "pypi", "package": "ofscraper", "changelog": "https://github.com/datawhores/OF-Scraper/releases"},
-    "mkvtoolnix":    {"store": "upstream", "kind": "mkvtoolnix_html", "changelog": "https://mkvtoolnix.download/doc/NEWS.md"},
-    "dovi_tool":     {"store": "versions", "kind": "github_release", "repo": "quietvoid/dovi_tool", "changelog": "https://github.com/quietvoid/dovi_tool/releases"},
-    "hdr10plus_tool": {"store": "versions", "kind": "github_release", "repo": "quietvoid/hdr10plus_tool", "changelog": "https://github.com/quietvoid/hdr10plus_tool/releases"},
-    "opus":          {"store": "versions", "kind": "github_release", "repo": "xiph/opus", "changelog": "https://github.com/xiph/opus/releases"},
-    "zimg":          {"store": "versions", "kind": "github_tags", "repo": "sekrit-twc/zimg", "tag_regex": "^release-[0-9][0-9.]*$", "changelog": "https://github.com/sekrit-twc/zimg/releases"},
-    "fdk-aac":       {"store": "versions", "kind": "github_tags", "repo": "mstorsjo/fdk-aac", "tag_regex": "^v[0-9][0-9.]*$", "changelog": "https://github.com/mstorsjo/fdk-aac/releases"},
-    "ffmpeg_source": {"store": "versions", "kind": "github_tags", "repo": "FFmpeg/FFmpeg", "tag_regex": "^n[0-9]+\\.[0-9]+(\\.[0-9]+)?$", "changelog": "https://github.com/FFmpeg/FFmpeg/blob/master/Changelog"}
+    "aria2c": {"kind": "github_release", "repo": "aria2/aria2", "changelog": "https://github.com/aria2/aria2/releases"},
+    "fpcalc": {"kind": "github_release", "repo": "acoustid/chromaprint", "changelog": "https://github.com/acoustid/chromaprint/releases"},
+    "get_iplayer": {"kind": "github_release", "repo": "get-iplayer/get_iplayer", "changelog": "https://github.com/get-iplayer/get_iplayer/releases"},
+    "mediainfo": {"kind": "github_release", "repo": "MediaArea/MediaInfo", "changelog": "https://mediaarea.net/en/MediaInfo/History"},
+    "nm3u8dlre": {"kind": "github_release", "repo": "nilaoda/N_m3u8DL-RE", "changelog": "https://github.com/nilaoda/N_m3u8DL-RE/releases"},
+    "amdecrypt": {"kind": "github_release", "repo": "glomatico/amdecrypt", "changelog": "https://github.com/glomatico/amdecrypt/releases"},
+    "wrapper": {"kind": "github_release_list", "repo": "WorldObservationLog/wrapper", "changelog": "https://github.com/WorldObservationLog/wrapper/releases"},
+    "votify": {"kind": "pypi", "package": "votify", "changelog": "https://github.com/glomatico/votify/releases"},
+    "gytmdl": {"kind": "pypi", "package": "gytmdl", "changelog": "https://github.com/glomatico/gytmdl/releases"},
+    "gamdl": {"kind": "pypi", "package": "gamdl", "changelog": "https://github.com/glomatico/gamdl/releases"},
+    "ofscraper": {"kind": "pypi", "package": "ofscraper", "changelog": "https://github.com/datawhores/OF-Scraper/releases"},
+    "mkvtoolnix": {"kind": "mkvtoolnix_html", "changelog": "https://mkvtoolnix.download/doc/NEWS.md"},
+    "dovi_tool": {"kind": "github_release", "repo": "quietvoid/dovi_tool", "changelog": "https://github.com/quietvoid/dovi_tool/releases"},
+    "hdr10plus_tool": {"kind": "github_release", "repo": "quietvoid/hdr10plus_tool", "changelog": "https://github.com/quietvoid/hdr10plus_tool/releases"}
   }
 }
