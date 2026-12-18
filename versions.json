@@ -1,5 +1,5 @@
 {
-  "ffmpeg": "2026-12-17T12:45:16Z",
+  "ffmpeg": "2026-12-17T14:04:20Z",
   "ffmpeg_macos_arm": "",
   "yt-dlp": "2026.12.12",
   "mp4decrypt": "1-6-0-641",
@@ -8,7 +8,7 @@
   "aria2c": "release-1.37.0",
   "fpcalc": "v1.6.2",
   "get_iplayer": "v3.37",
-  "mediainfo": "v26.10",
+  "mediainfo": "v26.12",
   "amdecrypt": "0.0.1",
   "wrapper": "wrapper.x86_64.latest",
   "votify": "1.9.9",
